@@ -1,0 +1,26 @@
+filename,category,T_max,T_min,T_ambient,T_surface_max,duration_hours,pct_charge,pct_discharge,pct_standby,flow_indicator_mean,notes
+20260513-105548-.txt,con_relleno,446.2,5.0,37.3,376.6,2.3,14.5,85.5,0.0,10.88,duration_estimated_from_row_count_1s_per_row
+20260514-102739-.txt,con_relleno,606.0,5.0,23.6,258.9,9.5,12.5,17.0,70.4,14.61,duration_estimated_from_row_count_1s_per_row
+20260518-115141-.txt,con_relleno,707.2,5.0,24.4,227.2,66.4,2.7,11.4,85.9,2.16,duration_estimated_from_row_count_1s_per_row
+20260617-134803-.txt,con_relleno,nan,nan,nan,nan,nan,nan,nan,nan,nan,load_failed: empty file (0 bytes)
+20260629-104003-.txt,con_relleno,303.5,5.0,29.8,222.4,16.8,42.7,57.3,0.0,1.14,duration_estimated_from_row_count_1s_per_row
+20260708-103001-.txt,con_relleno,520.8,5.0,38.2,188.4,4.5,23.2,76.8,0.0,4.3,duration_estimated_from_row_count_1s_per_row
+20260710-081410-.txt,con_relleno,505.0,5.0,38.5,222.5,7.1,19.4,80.6,0.0,3.78,duration_estimated_from_row_count_1s_per_row
+20260713-082053-.txt,con_relleno,704.1,5.0,48.6,222.2,4.8,27.5,72.5,0.0,6.66,duration_estimated_from_row_count_1s_per_row
+20260715-082821-.txt,con_relleno,404.0,5.0,37.6,206.2,4.7,31.6,68.4,0.0,13.96,duration_estimated_from_row_count_1s_per_row
+20260717-073639-.txt,con_relleno,489.6,5.0,38.4,219.9,16.9,25.4,74.6,0.0,3.14,duration_estimated_from_row_count_1s_per_row
+20251201-130538-.txt,sin_relleno,684.0,11.8,16.0,280.9,2.3,0.0,0.0,100.0,nan,duration_estimated_from_row_count_1s_per_row
+20251202-123148-.txt,sin_relleno,246.1,5.0,19.4,177.9,2.2,0.0,4.5,95.5,39.19,duration_estimated_from_row_count_1s_per_row
+20251203-110242-.txt,sin_relleno,418.5,5.0,16.5,391.2,16.7,39.5,60.5,0.0,0.33,duration_estimated_from_row_count_1s_per_row
+20251210-115052-.txt,sin_relleno,557.2,6.3,20.4,201.9,0.2,100.0,0.0,0.0,35.35,duration_estimated_from_row_count_1s_per_row
+20251212-105417-.txt,sin_relleno,749.9,5.0,18.8,90.5,7.0,1.9,0.4,97.7,28.11,duration_estimated_from_row_count_1s_per_row
+20251217-100722-.txt,sin_relleno,17.4,5.2,14.6,63.9,0.0,100.0,0.0,0.0,-0.05,duration_estimated_from_row_count_1s_per_row
+20251217-103256-.txt,sin_relleno,673.2,5.1,33.7,166.1,0.6,100.0,0.0,0.0,38.91,duration_estimated_from_row_count_1s_per_row
+20251217-162605-.txt,sin_relleno,638.4,5.0,26.6,131.3,4.1,0.0,0.0,100.0,38.65,duration_estimated_from_row_count_1s_per_row
+20251219-100353-.txt,sin_relleno,653.8,5.1,36.9,200.6,0.6,86.6,13.4,0.0,38.95,duration_estimated_from_row_count_1s_per_row
+20260114-112302-.txt,sin_relleno,322.7,5.0,16.6,269.2,0.2,39.8,60.2,0.0,61.38,duration_estimated_from_row_count_1s_per_row
+20260121-105016-.txt,sin_relleno,300.0,5.1,16.1,278.0,0.1,36.0,64.0,0.0,82.94,duration_estimated_from_row_count_1s_per_row
+20260126-101615-carga.txt,sin_relleno,643.1,5.1,27.3,262.7,0.3,100.0,0.0,0.0,33.75,duration_estimated_from_row_count_1s_per_row
+20260126-133702-.txt,sin_relleno,641.5,5.0,17.1,245.5,16.6,39.6,60.4,0.0,-0.06,duration_estimated_from_row_count_1s_per_row
+20260211-131801-.txt,sin_relleno,337.5,5.3,28.3,246.3,0.4,31.3,10.9,57.8,41.32,duration_estimated_from_row_count_1s_per_row
+20260212-183256-.txt,sin_relleno,25.3,6.6,18.9,68.7,0.0,100.0,0.0,0.0,-0.08,duration_estimated_from_row_count_1s_per_row

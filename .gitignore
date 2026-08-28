@@ -1,0 +1,68 @@
+# Raw experimental data (7.4 GB) - stored outside git
+Ensayos ALTAYR Colab Chile/
+
+# Reference PDFs library & manuscript draft
+Papers/
+paper/
+
+# Internal agent infrastructure and planning memos
+.agents/
+.opencode/
+AGENTS.md
+GEMINI.md
+METHODOLOGY.md
+FIX_PLAN_FOR_*.md
+SUPERVISORY_*.md
+correo_*.md
+plan_post_*.md
+roadmap_*.md
+Archive/
+context/
+testing/
+
+# Generated outputs & tracked data artifacts
+output/*
+!output/data/
+!output/data/*.npz
+!output/data/*.csv
+!output/figures/
+!output/figures/*.png
+!output/figures/*.pdf
+!output/figures/polished/
+!output/figures/polished/*.png
+!output/figures/polished/*.pdf
+output/text/
+output/slides/
+
+# Scratch & temporary logs
+testing/scratch/
+*.log
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.ipynb_checkpoints/
+
+# Environments
+.env
+.venv/
+venv/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/

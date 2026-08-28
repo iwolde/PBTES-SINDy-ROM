@@ -1,0 +1,15 @@
+name: altayr-sindy
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python>=3.10,<3.13
+  - numpy>=1.24.0
+  - scipy>=1.10.0
+  - matplotlib>=3.7.0
+  - pandas>=2.0.0
+  - tabulate>=0.9.0
+  - pytest>=7.0.0
+  - pip
+  - pip:
+      - -e .
