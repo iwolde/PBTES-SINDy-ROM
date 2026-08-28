@@ -1,4 +1,4 @@
-# ALTAYR-SINDy: Data-Driven Reduced-Order Modeling for Packed-Bed Thermal Energy Storage
+# PBTES-SINDy: Data-Driven Reduced-Order Modeling for Packed-Bed Thermal Energy Storage
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
