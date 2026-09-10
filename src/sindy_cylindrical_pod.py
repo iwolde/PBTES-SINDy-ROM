@@ -383,21 +383,31 @@ def decompose_azimuthal_fourier(
         - 'eta_0', 'eta_1', 'eta_2': float, fractional energy in each mode.
         - 'is_axisymmetric': bool, True if eta_0 >= 0.95.
     """
-    dft = np.fft.fft(T_sectors, axis=0) / float(N_SECTORS)
-    nt = T_sectors.shape[1]
-    w_sqrt = np.sqrt(W_2d.ravel())
+    # Efficient memory-lean azimuthal Fourier computation across 5 sectors
+    w_flat = W_2d.ravel()
+    T_hat_0 = (T_sectors[0] + T_sectors[1] + T_sectors[2] + T_sectors[3] + T_sectors[4]) / 5.0
+    e0 = float(np.sum(np.sum(T_hat_0**2, axis=0).ravel() * w_flat))
 
-    e0 = float(np.sum(np.abs(dft[0].reshape(nt, -1) * w_sqrt) ** 2))
-    e1 = 2.0 * float(np.sum(np.abs(dft[1].reshape(nt, -1) * w_sqrt) ** 2))
-    e2 = 2.0 * float(np.sum(np.abs(dft[2].reshape(nt, -1) * w_sqrt) ** 2))
+    angles = np.arange(N_SECTORS) * (2.0 * np.pi / float(N_SECTORS))
+    c1 = np.cos(angles) / float(N_SECTORS)
+    s1 = np.sin(angles) / float(N_SECTORS)
+    dft1_re = sum(c * T_sectors[k] for k, c in enumerate(c1))
+    dft1_im = sum(-s * T_sectors[k] for k, s in enumerate(s1))
+    e1 = 2.0 * float(np.sum(np.sum(dft1_re**2 + dft1_im**2, axis=0).ravel() * w_flat))
+
+    c2 = np.cos(2.0 * angles) / float(N_SECTORS)
+    s2 = np.sin(2.0 * angles) / float(N_SECTORS)
+    dft2_re = sum(c * T_sectors[k] for k, c in enumerate(c2))
+    dft2_im = sum(-s * T_sectors[k] for k, s in enumerate(s2))
+    e2 = 2.0 * float(np.sum(np.sum(dft2_re**2 + dft2_im**2, axis=0).ravel() * w_flat))
+
     e_tot = max(e0 + e1 + e2, 1e-15)
-
     eta0, eta1, eta2 = e0 / e_tot, e1 / e_tot, e2 / e_tot
 
     return {
-        "T_hat_0": np.real(dft[0]),
-        "T_hat_1": dft[1],
-        "T_hat_2": dft[2],
+        "T_hat_0": T_hat_0,
+        "T_hat_1": dft1_re + 1j * dft1_im,
+        "T_hat_2": dft2_re + 1j * dft2_im,
         "eta_0": eta0,
         "eta_1": eta1,
         "eta_2": eta2,
@@ -447,7 +457,11 @@ def _solve_weighted_svd(
     """Solve thin SVD via snapshot or spatial Gram matrix."""
     if nt <= M:
         C = X_W @ X_W.T
-        evals, evecs = np.linalg.eigh(C)
+        if nt > 2500:
+            from scipy.sparse.linalg import eigsh
+            evals, evecs = eigsh(C, k=r, which="LM")
+        else:
+            evals, evecs = np.linalg.eigh(C)
         idx = np.argsort(evals)[::-1]
         evals = np.maximum(evals[idx], 0.0)
         S = np.sqrt(evals[:r])
@@ -455,7 +469,11 @@ def _solve_weighted_svd(
         Vt = (U.T @ X_W) / np.maximum(S[:, np.newaxis], 1e-15)
     else:
         K = X_W.T @ X_W
-        evals, evecs = np.linalg.eigh(K)
+        if M > 2500:
+            from scipy.sparse.linalg import eigsh
+            evals, evecs = eigsh(K, k=r, which="LM")
+        else:
+            evals, evecs = np.linalg.eigh(K)
         idx = np.argsort(evals)[::-1]
         evals = np.maximum(evals[idx], 0.0)
         S = np.sqrt(evals[:r])
@@ -501,8 +519,8 @@ def extract_cylindrical_weighted_pod(
 
     Phi = Vt.T / w_sqrt[:, np.newaxis]
     coeffs = U * S[np.newaxis, :]
-    total_energy = float(np.sum(evals))
-    energy_cum = np.cumsum(evals[:r]) / max(total_energy, 1e-15)
+    total_energy = float(np.sum(X_W ** 2))
+    energy_cum = np.cumsum(S[:r] ** 2) / max(total_energy, 1e-15)
 
     return Phi, coeffs, S, energy_cum
 
