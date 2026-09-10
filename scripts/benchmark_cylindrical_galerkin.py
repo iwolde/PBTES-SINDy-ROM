@@ -165,9 +165,9 @@ def simulate_galerkin_rank(
     """Execute stiff forward ODE integration for a specific truncation rank."""
     r = int(rank)
     ops_r = {
-        "L": ops_data[f"L_r{r}"], "A": ops_data[f"A_r{r}"], "W": ops_data[f"W_r{r}"],
-        "F0": ops_data[f"F0_r{r}"], "Fu": ops_data[f"Fu_r{r}"], "Bin": ops_data[f"Bin_r{r}"],
-        "Bwall": ops_data[f"Bwall_r{r}"], "Bu_in": ops_data[f"Bu_in_r{r}"], "Bu": ops_data[f"Bu_r{r}"],
+        "L": ops_data[f"L_r{r}"], "A": ops_data[f"A_r{r}"],
+        "F0": ops_data[f"F0_r{r}"], "Fu": ops_data[f"Fu_r{r}"],
+        "Bwall": ops_data[f"Bwall_r{r}"], "Bu_in": ops_data[f"Bu_in_r{r}"],
         "pod_modes": pod_modes[:r], "T_mean": T_mean_2d,
     }
     t0 = time.time()
@@ -503,6 +503,9 @@ def save_benchmark_artifacts(
             payload[f"phase_{p}_r{r}"] = float(v)
 
     np.savez_compressed(npz_path, **payload)
+    # Also save remediated_galerkin_results.npz for Phase R3 deliverables
+    remediated_path = os.path.join(os.path.dirname(os.path.abspath(npz_path)), "remediated_galerkin_results.npz")
+    np.savez_compressed(remediated_path, **payload)
     t_hours_total = float(t_eval[-1] / 3600.0)
     format_benchmark_report(res_ranks, pod_trunc, t_hours_total, report_path)
 
@@ -530,7 +533,17 @@ def run_benchmark_pipeline(
     t_hours = t_eval / 3600.0
 
     print("[Step 2/5] Interpolating experimental 2D temperature field...")
-    T_exp, r_grid, z_grid, W_2d = build_experimental_2d_field(data["T_int"], data["T_surf"])
+    cache_path = os.path.join(PROJECT_ROOT, "output", "data", "T_exp_interpolated.npz")
+    bases, r_grid, z_grid = build_sector_interpolation_basis(26, 51, TANK_RADIUS_M, BED_HEIGHT_M)
+    W_2d = compute_cylindrical_quadrature_weights_2d(r_grid, z_grid)
+    if os.path.isfile(cache_path):
+        print(f"  [Cache Hit] Loading precomputed experimental 2D field from {cache_path}...")
+        T_exp = np.load(cache_path)["T_exp"]
+    else:
+        T_sec = interpolate_sectors_to_cylindrical_grid(data["T_int"], data["T_surf"], bases)
+        T_exp = np.mean(T_sec, axis=0)
+        os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+        np.savez_compressed(cache_path, T_exp=T_exp)
 
     print("[Step 3/5] Loading precomputed Galerkin operators and modal bases...")
     artifacts = load_operator_and_modal_data(pod_npz_path, ops_npz_path)
