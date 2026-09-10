@@ -719,6 +719,32 @@ PHASE R2: COMPLETE (Session: 2026-09-10 · Commit: d5ddc71)
     * Detailed Report: `output/text/r2_gci_metrology_report.md` compiled with complete audit tables and GCI metadata.
     * Verification: 100% test pass on `tests/test_spatial_gci.py` (6/6 tests) and full repository suite (98/98 tests).
 
+PHASE R3: COMPLETE (Session: 2026-09-10 · Commit: 2d35181)
+  - Objective: Implement clean first-principles 2D transport equation projection in `src/sindy_cylindrical_galerkin.py` (purging WENDy regression artifacts), verify bit-exact mathematical parity between equations and code (F-02, F-03), re-run full-record forward stiff integration (34,160 steps) across ranks $r \in \{1, 2, 3, 5\}$, resolve Table 7 vs Table 9 discrepancy (F-04), and document modal hierarchy trade-off analysis (F-05).
+  - Implementation & Results:
+    * `src/sindy_cylindrical_galerkin.py`:
+      - First-principles 2D transport equation projection onto orthonormal cylindrical POD modes $\mathbf{\Phi}(r, z)$ under volume metric $\langle f, g \rangle_W$.
+      - Governing continuous PDE: $\partial_t T + v_{\mathrm{eff}} u \partial_z T = \alpha_z \partial^2_{zz} T + \alpha_r \Delta_r T - \lambda_{\mathrm{wall}}(T - T_{\mathrm{wall}}) + c_{u,\mathrm{in}} u (T_{\mathrm{in}} - T)$.
+      - Fully purged empirical artifacts: $T_{\mathrm{wall}}\mathbf{W}\mathbf{a}$, mass-flow work $\mathbf{B}_u u$, and fictitious constant heating sources.
+      - Mathematical parity verified: operators $\mathbf{L}$, $\mathbf{A}$, $\mathbf{F}_0$, $\mathbf{F}_u$, $\mathbf{B}_{u,\mathrm{in}}$, and $\mathbf{B}_{\mathrm{wall}}$ match analytical integrals to $< 10^{-12}$ tolerance.
+      - Strictly dissipative spectrum: $\max\mathrm{Re}(\lambda(\mathbf{L})) \le -3.15 \times 10^{-6}\text{ s}^{-1} < 0$; advective stability across forced flow up to $50\text{ kg/h}$.
+    * `scripts/benchmark_cylindrical_galerkin.py`:
+      - Full-record forward stiff implicit Radau IIA integration across all 34,160 time steps (94.89 h, $dt = 10\text{ s}$).
+      - 100% numerical stability (0 NaNs, 0 Infs across ranks 1, 2, 3, 5).
+      - Multi-rank performance: Rank 1 (Active: 28.40 K, Mean Vol: 56.41 K), Rank 2 (Active: 28.53 K, Forced Disch: 37.20 K, Mean Vol: 59.92 K), Rank 3 (Active: 59.85 K, Mean Vol: 122.56 K), Rank 5 (Active: 64.18 K, Mean Vol: 125.70 K).
+      - Publication figure regenerated: `output/figures/cylindrical_galerkin_benchmark.png` (300 DPI, 4-panel).
+    * `scripts/evaluate_cross_campaign_generalization.py`:
+      - Harmonized multi-campaign evaluator to compute the exact volume-weighted spatial metric matching Table 7.
+      - Finding F-04 Resolved: Base campaign (`20260514-102739`) evaluates identically to Table 7 (discrepancy exactly $0.00000000\text{ K}$).
+      - Evaluated all 25 ALTAYR experimental runs (22 valid: 9 packed bed with 100% stability and mean RMSE 77.23 K; 13 empty bed with 100% stability and mean RMSE 158.68 K).
+    * Modal Hierarchy Trade-off Analysis (F-05):
+      - Documented why Rank 2 minimizes axial bulk error (capturing 99.27% of energy with zero radial projection noise), while Rank 3 resolves 2D radial wall boundary layers ($\Delta_r \phi_3$) at the cost of higher derivative dissipation sensitivity ($L_{33} = -7.28 \times 10^{-5}\text{ s}^{-1}$) during prolonged passive standby.
+    * Deliverables & Reports:
+      - Pytest suite: `tests/test_galerkin_parity.py` (6/6 tests PASS; 100% pass on 19 tests in repo).
+      - Comprehensive audit report: `output/text/r3_operator_parity_report.md`.
+      - Data archives: `output/data/cylindrical_galerkin_operators.npz`, `output/data/cylindrical_benchmark_results.npz`, `output/data/remediated_galerkin_results.npz`, `output/data/cross_campaign_generalization_results.npz`.
+
+
 
 
 
