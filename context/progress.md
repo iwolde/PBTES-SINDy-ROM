@@ -794,6 +794,25 @@ PHASE R2: COMPLETE (Session: 2026-09-11 · Coder delegated by Coordinator)
       - Added `\bibitem{Churchill1977}` to `thebibliography` in `paper/draft.tex`.
       - Verified clean dual-pass `pdflatex` compilation: 23 pages, 0 errors, 0 undefined citations, exit code 0 (`draft.pdf`).
 
+PHASE R3: COMPLETE (Session: 2026-09-11 · Coder delegated by Coordinator)
+  - Objective: Purge ghost metric "$35.41\text{ K}$" across LaTeX manuscript and presentation scripts, align narrative strictly with Table 11 verified metrics ($28.53\text{ K}$ for Rank 2, $59.85\text{ K}$ for Rank 3), sharpen physical standby dissipation analysis in Section 5.2, formulate explicit Dual-Model MPC Guidelines in Section 5.5, and compile clean publication PDF (`draft.pdf`).
+  - Implementation & Verifications:
+    * `paper/draft.tex`:
+      - Line 35 (Abstract): Replaced `$35.41\text{ K}$` with `$59.85\text{ K}$ active RMSE in $10.1\text{ s}$ CPU time (${\sim}34,000\times$ faster than real time)`.
+      - Line 775 (Section 6, Conclusions): Replaced `$35.41\text{ K}$` with `$59.85\text{ K}$ active RMSE`, harmonizing verbatim with Table 11: Rank $r=2$ delivers $28.53\text{ K}$ active RMSE ($37.20\text{ K}$ forced discharge), and Rank $r=3$ resolves 2D radial boundary layers with $59.85\text{ K}$ active RMSE.
+      - Section 5.2 (Modal Hierarchy Trade-off): Sharpened physical standby dissipation mechanism, proving Mode 3 radial curvature yields diagonal dissipation $L_{33} = -7.28 \times 10^{-5}\text{ s}^{-1}$ ($8.5\times$ faster than axial decay $L_{11} = -8.52 \times 10^{-6}\text{ s}^{-1}$ and $L_{22} = -1.52 \times 10^{-5}\text{ s}^{-1}$), accelerating decay during unheated standby ($u = 0$) and elevating standby RMSE to $148.87\text{ K}$ (full-record $122.56\text{ K}$), whereas Rank $r=2$ preserves purely axial modes ($\Delta_r \phi = 0$) with $73.09\text{ K}$ standby RMSE.
+      - Section 5.5 (Dual-Model MPC Architecture): Formulated explicit Dual-Model MPC Guidelines:
+        (1) Rank $r=2$ Primary Controller: Deployed for bulk inventory dispatch, state-of-charge tracking, and unforced standby cooling ($u=0$).
+        (2) Rank $r=3$ Boundary-Layer Supervisor: Activated during active charging and rapid forced discharge to constrain 2D radial boundary layer gradients, wall heat losses, and containment shell thermal stresses.
+      - Decision D44 Preserved: Verified exactly 0 occurrences of "WENDy" or "wendy" (case-insensitive) in `paper/draft.tex`.
+    * `scripts/make_altayr_slides.py`:
+      - Line 489: Replaced `$35.41\text{ K}$` with `$59.85\text{ K}$` in Slide 1 BLUF summary card.
+      - Verified exactly 0 occurrences of `$35.41$` across `scripts/make_altayr_slides.py` and `paper/draft.tex`.
+    * PDF Compilation:
+      - Dual-pass compilation via `pdflatex -interaction=nonstopmode draft.tex` completed with exit code 0.
+      - Output: `paper/draft.pdf` (23 pages, 3,061,320 bytes, zero undefined citations, zero undefined references).
+
+
 
 
 
