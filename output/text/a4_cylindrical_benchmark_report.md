@@ -7,7 +7,7 @@
 - **Stability Outcome**: **100% stable forward integration** (Zero NaN/Inf across all 34,160 steps across all ranks $r \in \{1, 2, 3, 5\}$)
 - **Headline Reconstruction Accuracy (Rank $r=3$)**:
   * **Active Phase RMSE** (Charge + Forced Discharge): **59.85 K** (Path D Anchor: **44.24 K**)
-  * **Full Record Mean Volume-Weighted RMSE**: **122.56 K**
+  * **Full Record Mean Volume-Weighted RMSE**: **122.55 K**
   * **Full Record Global Volume-Weighted RMSE**: **130.55 K**
   * **Full Record Mean Unweighted RMSE**: **119.43 K**
   * **Full Record Volume-Weighted MAE**: **118.31 K**
@@ -17,10 +17,10 @@
 ## 2. Multi-Rank Convergence Analysis
 | Rank $r$ | Sim Time [s] | Mean Vol RMSE [K] | Glob Vol RMSE [K] | Unw RMSE [K] | Vol MAE [K] | Max Abs Err [K] | $\mathrm{REL}_{\mathrm{trunc}}$ | Status |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| 1 | 17.8 | 56.41 | 64.03 | 63.05 | 52.09 | 227.3 | 3.74 | PASS (0 NaN) |
-| 2 | 12.0 | 59.92 | 67.99 | 65.65 | 55.47 | 365.3 | 10.01 | PASS (0 NaN) |
-| 3 | 1.7 | 122.56 | 130.55 | 119.43 | 118.31 | 333.4 | 30.50 | PASS (0 NaN) |
-| 5 | 3.0 | 125.70 | 133.31 | 123.09 | 121.48 | 310.8 | 93.96 | PASS (0 NaN) |
+| 1 | 18.3 | 56.41 | 64.03 | 63.05 | 52.09 | 227.3 | 3.74 | PASS (0 NaN) |
+| 2 | 15.6 | 59.92 | 67.99 | 65.65 | 55.47 | 365.3 | 10.01 | PASS (0 NaN) |
+| 3 | 6.1 | 122.55 | 130.55 | 119.43 | 118.31 | 333.4 | 30.50 | PASS (0 NaN) |
+| 5 | 10.8 | 125.70 | 133.31 | 123.09 | 121.47 | 310.8 | 93.96 | PASS (0 NaN) |
 
 ## 3. Phase-Resolved Reconstruction Breakdown
 The complete 94.9-hour test cycle was partitioned via official `identify_phases` into operational regimes:

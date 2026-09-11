@@ -7,6 +7,10 @@
 - [x] [P0][coordinator→coder] Phase R2: Boundary Condition Formulation & First-Principles Parameter Grounding (revising Section 4.1 for Robin flux / volumetric penalty relaxation and adding first-principles correlation table) — **COMPLETE (2026-09-11)**.
 - [x] [P0][coordinator→coder] Phase R3: Dynamic Standby Guidance, Dual-Model MPC Architecture, Ghost Metric Purge ($35.41\text{ K} \to 28.53\text{ K} / 59.85\text{ K}$), and Clean PDF Compilation — **COMPLETE (2026-09-11)**.
 - [x] [P0][coder] Audit Rank Inversion & Error Amplification (`scripts/audit_rank_inversion_amplification.py` + `output/text/rank_inversion_amplification_report.md` + `tests/test_audit_rank_inversion_amplification.py`) — **COMPLETE (2026-09-11)**: Operator $\mathbf{L}$ cross-coupling $|L_{31}|/|L_{11}| = 2.02$, $Bi_r = 1.5879 \approx 1.59$, active amplification $3.30\times$ (Rank 1), $4.20\times$ (Rank 2), $13.98\times$ (Rank 3); global amplification $30.50\times$ at Rank 3; 5/5 pytest pass.
+- [x] [P0][coordinator→coder/writer] Master Forensic Technical Audit Remediation (Phases R1, R2, R3 for Findings F-01 through F-12) — **COMPLETE (2026-09-11)**:
+  * Phase R2: Coder executed `scripts/audit_rank_inversion_amplification.py` to quantify rank inversion amplification ($14.0\times$ active, $30.5\times$ global vs $4.2\times$ for Rank 2) driven by $L_{31}$ coupling ($2.02\times |L_{11}|$), evaluated $Bi_r = 1.59 > 0.1$, and generated `output/text/rank_inversion_amplification_report.md`.
+  * Phase R3: Coder updated `scripts/benchmark_cylindrical_galerkin.py` to add shaded 95% CI bands ($U_{95} = \pm 0.30\text{--}0.98^\circ\text{C}$, Eq. 13) to Figure 8 panels (b) and (c), regenerating `output/figures/cylindrical_galerkin_benchmark.png` at 300 DPI.
+  * Phase R1 & R3: Writer incorporated all 12 forensic audit remediations (F-01..F-12) into `paper/draft.tex`, compiled `paper/draft.pdf` via dual-pass pdflatex (exit code 0, 0 undefined citations/references, 24 pages), and authored `output/text/remediation_clearance_report.md`. Quality Verification Gates Q1–Q5 all PASSED.
 
 ## Priority Queue (2026-08-24 — Re-engineered Path A, gated on Ian sign-off Gate S5)
 

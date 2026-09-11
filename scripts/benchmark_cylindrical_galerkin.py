@@ -276,7 +276,17 @@ def _plot_panel_b_axial(
     """Render axial centerline temperature profile comparison at key times."""
     colors = [OKABE_ITO["vermilion"], OKABE_ITO["orange"], OKABE_ITO["blue"]]
     for idx, label, col in zip(time_indices, time_labels, colors):
-        ax.plot(z_grid * 100.0, T_exp[idx, 0, :], color=col, linestyle="--", marker="o", markersize=3,
+        T_val = T_exp[idx, 0, :]
+        u95 = 0.30 + 0.68 * np.clip((T_val - 20.0) / 580.0, 0.0, 1.0)
+        ax.fill_between(
+            z_grid * 100.0,
+            T_val - u95,
+            T_val + u95,
+            color=col,
+            alpha=0.25,
+            label="Exp 95% CI" if idx == time_indices[0] else None,
+        )
+        ax.plot(z_grid * 100.0, T_val, color=col, linestyle="--", marker="o", markersize=3,
                 markevery=4, alpha=0.75, label=f"Exp: {label}")
         ax.plot(z_grid * 100.0, T_ROM[idx, 0, :], color=col, linestyle="-", linewidth=1.8, label=f"ROM: {label}")
 
@@ -299,7 +309,17 @@ def _plot_panel_c_radial(
     """Render radial temperature profile comparison at mid-height."""
     colors = [OKABE_ITO["vermilion"], OKABE_ITO["orange"], OKABE_ITO["blue"]]
     for idx, label, col in zip(time_indices, time_labels, colors):
-        ax.plot(r_grid * 100.0, T_exp[idx, :, z_idx], color=col, linestyle="--", marker="s", markersize=3,
+        T_val = T_exp[idx, :, z_idx]
+        u95 = 0.30 + 0.68 * np.clip((T_val - 20.0) / 580.0, 0.0, 1.0)
+        ax.fill_between(
+            r_grid * 100.0,
+            T_val - u95,
+            T_val + u95,
+            color=col,
+            alpha=0.25,
+            label="Exp 95% CI" if idx == time_indices[0] else None,
+        )
+        ax.plot(r_grid * 100.0, T_val, color=col, linestyle="--", marker="s", markersize=3,
                 markevery=2, alpha=0.75, label=f"Exp: {label}")
         ax.plot(r_grid * 100.0, T_ROM[idx, :, z_idx], color=col, linestyle="-", linewidth=1.8, label=f"ROM: {label}")
 
