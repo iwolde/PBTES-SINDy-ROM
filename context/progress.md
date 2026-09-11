@@ -808,9 +808,31 @@ PHASE R3: COMPLETE (Session: 2026-09-11 · Coder delegated by Coordinator)
     * `scripts/make_altayr_slides.py`:
       - Line 489: Replaced `$35.41\text{ K}$` with `$59.85\text{ K}$` in Slide 1 BLUF summary card.
       - Verified exactly 0 occurrences of `$35.41$` across `scripts/make_altayr_slides.py` and `paper/draft.tex`.
-    * PDF Compilation:
-      - Dual-pass compilation via `pdflatex -interaction=nonstopmode draft.tex` completed with exit code 0.
-      - Output: `paper/draft.pdf` (23 pages, 3,061,320 bytes, zero undefined citations, zero undefined references).
+AUDIT RANK INVERSION & ERROR AMPLIFICATION: COMPLETE (Session: 2026-09-11 · Coder)
+  - Objective: Author and execute `scripts/audit_rank_inversion_amplification.py` to audit operator $\mathbf{L}$ cross-coupling, compute radial Biot number $Bi_r$, and quantify error amplification between static POD truncation and dynamic forward ODE simulation.
+  - Implementation & Verifications:
+    * `scripts/audit_rank_inversion_amplification.py`:
+      - Extracted continuous cylindrical Galerkin matrix $\mathbf{L}$:
+        * $L_{11} = -8.52060357 \times 10^{-6}\text{ s}^{-1}$ ($\tau_1 \approx 32.60\text{ h}$)
+        * $L_{31} = -1.72462526 \times 10^{-5}\text{ s}^{-1}$ (axial-to-radial cross-coupling)
+        * $L_{33} = -7.27665891 \times 10^{-5}\text{ s}^{-1}$ ($\tau_3 \approx 3.82\text{ h}$)
+        * Coupling ratio: $|L_{31}| / |L_{11}| = 2.024065 \approx 2.02\times$
+        * Eigenvalues $\lambda(\mathbf{L}) = [-7.789183 \times 10^{-5}, -1.540545 \times 10^{-5}, -3.174268 \times 10^{-6}]\text{ s}^{-1}$
+        * Spectral abscissa $\max\mathrm{Re}(\lambda(\mathbf{L})) = -3.174268 \times 10^{-6}\text{ s}^{-1} < 0$ (strictly dissipative)
+        * Condition number: $\kappa(\mathbf{L}) = 24.5419$
+      - Radial Biot number:
+        * $R = 0.2500\text{ m}$, $U_{\text{wall}} = 0.5021\text{ W/(m}^2\cdot\text{K)}$
+        * $(\rho c)_b = 1.5120 \times 10^6\text{ J/(m}^3\cdot\text{K)}$, $\alpha_r = 5.2282 \times 10^{-8}\text{ m}^2/\text{s}$
+        * $k_{\text{eff}, r} = (\rho c)_b \alpha_r = 7.905038 \times 10^{-2}\text{ W/(m}\cdot\text{K)}$
+        * $Bi_r = \frac{U_{\text{wall}} R}{k_{\text{eff}, r}} = 1.587911 \approx 1.59$ (intermediate Biot regime, $Bi_r > 0.1$)
+      - Static Truncation vs Dynamic Forward Error Amplification:
+        * Rank 1: $17.11\text{ K}$ static $\to$ $56.41\text{ K}$ dynamic active ($3.30\times$ amp), $64.03\text{ K}$ global ($3.74\times$ amp)
+        * Rank 2: $6.79\text{ K}$ static $\to$ $28.53\text{ K}$ dynamic active ($4.20\times$ amp), $67.99\text{ K}$ global ($10.01\times$ amp)
+        * Rank 3: $4.28\text{ K}$ static $\to$ $59.85\text{ K}$ dynamic active ($13.98\times$ / $\sim 14.0\times$ amp), $130.55\text{ K}$ global ($30.50\times$ / $\sim 30.5\times$ amp)
+        * Confirmed Rank Inversion: Dynamic active RMSE jumps from $28.53\text{ K}$ (Rank 2) to $59.85\text{ K}$ (Rank 3) (+109.8% increase) despite static POD truncation error reducing from $6.79\text{ K}$ to $4.28\text{ K}$ (-37.0% reduction).
+    * Pytest test suite: `tests/test_audit_rank_inversion_amplification.py` — 5/5 PASS.
+    * Technical report: `output/text/rank_inversion_amplification_report.md` generated.
+
 
 
 

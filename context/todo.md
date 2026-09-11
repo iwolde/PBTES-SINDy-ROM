@@ -6,6 +6,7 @@
 - [x] [P0][coordinator→coder] Phase R1: Operator Dimensional Harmonization ($v_{\text{eff}} \in [\text{m/kg}]$, $\mathbf{A} \in [\text{kg}^{-1}]$, $\mathbf{F}_u \in [\text{K/kg}]$, $\mathbf{B}_{u,\text{in}} \in [\text{kg}^{-1}]$ across LaTeX equations, Table 8, Nomenclature, `src/sindy_cylindrical_galerkin.py`, and `tests/test_galerkin_parity.py`) — **COMPLETE (2026-09-11)**.
 - [x] [P0][coordinator→coder] Phase R2: Boundary Condition Formulation & First-Principles Parameter Grounding (revising Section 4.1 for Robin flux / volumetric penalty relaxation and adding first-principles correlation table) — **COMPLETE (2026-09-11)**.
 - [x] [P0][coordinator→coder] Phase R3: Dynamic Standby Guidance, Dual-Model MPC Architecture, Ghost Metric Purge ($35.41\text{ K} \to 28.53\text{ K} / 59.85\text{ K}$), and Clean PDF Compilation — **COMPLETE (2026-09-11)**.
+- [x] [P0][coder] Audit Rank Inversion & Error Amplification (`scripts/audit_rank_inversion_amplification.py` + `output/text/rank_inversion_amplification_report.md` + `tests/test_audit_rank_inversion_amplification.py`) — **COMPLETE (2026-09-11)**: Operator $\mathbf{L}$ cross-coupling $|L_{31}|/|L_{11}| = 2.02$, $Bi_r = 1.5879 \approx 1.59$, active amplification $3.30\times$ (Rank 1), $4.20\times$ (Rank 2), $13.98\times$ (Rank 3); global amplification $30.50\times$ at Rank 3; 5/5 pytest pass.
 
 ## Priority Queue (2026-08-24 — Re-engineered Path A, gated on Ian sign-off Gate S5)
 
