@@ -468,33 +468,35 @@ def build_slide_01_title(prs: Presentation) -> None:
          "• Desacoplamiento formal volumen vs entalpía.",
          DARK_BLUE, SUCCESS_BG, GREEN_ACCENT),
         ("★ Balance de 1º Ley y Transporte",
-         "• Conservación continua de energía en medios porosos:\n"
+         "• Conservación continua en medios porosos:\n"
          "  advección efectiva + dispersión axial/radial.\n"
          "• Pérdidas lineales tipo Newton en pared.\n"
-         "• Balance de 1º Ley con cierre verificado:\n"
-         "  error = 0.000000% (< 1.0% en carga, descarga y reposo).\n"
+         "• Cierre entálpico de 1º Ley verificado:\n"
+         "  error < 10⁻⁶% (< 1.0% en todos los regímenes;\n"
+         "  precisión de máquina por cuadratura Voronoi).\n"
          "• Cero términos empíricos espurios.",
          TEAL_ACCENT, CARD_BG, BORDER_GRAY),
         ("★ Proyección Galerkin Disipativa",
          "• Operadores continuos proyectados analíticamente:\n"
          "  κ(L) = 24.54,  κ(A) = 1.80  (ambos < 35).\n"
          "• Regularización analítica en eje por L'Hôpital.\n"
-         "• Disipatividad asintótica probada:\n"
+         "• Disipatividad espectral probada:\n"
          "  max Re(λ(L)) ≤ -3.15×10⁻⁶ s⁻¹ < 0.\n"
          "• Verificación Roache GCI: GCI_fine ≤ 1.225% < 2%.",
          SLATE_BLUE, CARD_BG, BORDER_GRAY),
         ("★ Validación y MPC en Tiempo Real",
-         "• 94.89 h simuladas en 10.1 s CPU (~34,000× tiempo real).\n"
-         "• Latencia ultra-baja: < 0.3 ms por paso de tiempo.\n"
-         "• RMSE activo = 28.53 K (Rango 2) y 59.85 K (Rango 3).\n"
-         "• 100% estabilidad numérica en 22 campañas.\n"
-         "• Base matemáticamente cerrada para MPC en planta.",
+         "• 94.89 h simuladas en 10.1 s CPU (~34,000× real;\n"
+         "  latencia ultra-baja < 0.3 ms por paso de control).\n"
+         "• RMSE Activo: 28.53 K (R2; 37.20 K descarga)\n"
+         "  y 59.85 K (R3; resolución 2D de pared).\n"
+         "• RMSE Global: 67.99 K (Rango 2) vs 130.55 K (R3).\n"
+         "• 100% estabilidad numérica en 22 campañas PSA.",
          DARK_BLUE, SUCCESS_BG, GREEN_ACCENT),
     ]
 
     for i, (title, body, h_col, b_col, border) in enumerate(cards):
         x = LEFT_MARGIN + i * (cw + gap)
-        _add_card(slide, x, y_card, cw, h_card, title, body, header_bg=h_col, body_bg=b_col, border_color=border, title_size=11.5, body_size=10.5)
+        _add_card(slide, x, y_card, cw, h_card, title, body, header_bg=h_col, body_bg=b_col, border_color=border, title_size=11.5, body_size=10.0)
 
     _add_footer(slide, 1)
 
@@ -516,7 +518,7 @@ def build_slide_02_system(prs: Presentation) -> None:
         "Capacitancia Térmica: (ρc)_b = 1.512×10⁶ J/(m³·K), C_bed = 148.44 kJ/K, Masa cerámica M_s = 141.37 kg.",
         "Fluido de Trabajo HTF: Aire atmosférico con ρ_f(T) = P_amb / (R_air·T) y c_pf(T) dependiente de la temperatura.",
         "Instrumentación Extensiva: 55 termopares interiores Tipo K (11 niveles A0–A10, 4 radios) + 50 Tipo T en pared exterior.",
-        "Metrología de Proceso: Placa de orificio calibrada para caudal u [kg/h], sensor A0 central para temperatura T_in.",
+        "Metrología de Proceso: Placa de orificio para caudal u(t) ∈ [kg/s] (adquirido en kg/h; u = u_raw / 3600), sensor A0 para T_in.",
         "Dataset Base Oficial: 20260514-102739 (94.89 h continuas, 34,160 muestras a dt = 10 s, T_max = 606.0 °C).",
     ]
     _add_bullet_frame(slide, LEFT_MARGIN, CONTENT_TOP + Cm(0.2), Cm(16.0), Cm(6.5), bullets, font_size=11.5)
@@ -553,7 +555,7 @@ def build_slide_03_roadmap(prs: Presentation) -> None:
     y_card = CONTENT_TOP + Cm(0.2)
     cw = Cm(7.55)
     gap = Cm(0.4)
-    h_card = Cm(11.2)
+    h_card = Cm(10.5)
 
     pillars = [
         ("Pilar 1: Cuadratura Voronoi",
@@ -590,13 +592,13 @@ def build_slide_03_roadmap(prs: Presentation) -> None:
 
     for i, (title, body, h_col, b_col, border) in enumerate(pillars):
         x = LEFT_MARGIN + i * (cw + gap)
-        _add_card(slide, x, y_card, cw, h_card, title, body, header_bg=h_col, body_bg=b_col, border_color=border, title_size=12, body_size=11)
+        _add_card(slide, x, y_card, cw, h_card, title, body, header_bg=h_col, body_bg=b_col, border_color=border, title_size=12, body_size=10.5)
 
     callout_txt = (
         "El marco desacopla la métrica geométrica del balance entálpico, purga completamente regresiones no afines "
         "y garantiza que los operadores heredan la estabilidad asintótica del continuo físico."
     )
-    _add_callout(slide, LEFT_MARGIN, Cm(14.2), SLIDE_WIDTH - 2 * LEFT_MARGIN, Cm(3.8), "Garantía Científica y Rigor Termodinámico", callout_txt, bg_color=SUCCESS_BG, border_color=GREEN_ACCENT, font_size=11)
+    _add_callout(slide, LEFT_MARGIN, Cm(13.8), SLIDE_WIDTH - 2 * LEFT_MARGIN, Cm(3.8), "Garantía Científica y Rigor Termodinámico", callout_txt, bg_color=SUCCESS_BG, border_color=GREEN_ACCENT, font_size=11)
 
     _add_footer(slide, 3)
 
@@ -621,17 +623,17 @@ def build_slide_04_first_law(prs: Presentation) -> None:
 
     rows = [
         ["Régimen Operacional", "Duración [h]", "ΔU_bed [MJ]", "H_net [MJ]", "Q_loss [MJ]", "Residual [J]", "Error Relativo ε"],
-        ["Carga Activa (Índices 9050–10060)", "2.81 h", "+17.3937 (4.832 kWh)", "+17.4446 (4.846 kWh)", "0.0509", "0.00", "0.000000% ★"],
-        ["Descarga Forzada (0–862)", "2.39 h", "-2.5519 (-0.709 kWh)", "-2.6258 (-0.729 kWh)", "0.0738", "0.00", "0.000000% ★"],
-        ["Reposo Térmico Standby", "66.84 h", "-22.9204 (-6.367 kWh)", "0.0000", "22.9204", "0.00", "0.000000% ★"],
-        ["Registro Continuo Completo", "94.89 h", "-11.9801 (-3.328 kWh)", "-11.0079 (-3.058 kWh)", "0.9722", "0.00", "0.000000% ★"],
+        ["Carga Activa (Índices 9050–10060)", "2.81 h", "+17.3937 (4.832 kWh)", "+17.4446 (4.846 kWh)", "0.0509", "0.00", "< 10⁻⁶% ★"],
+        ["Descarga Forzada (0–862)", "2.39 h", "-2.5519 (-0.709 kWh)", "-2.6258 (-0.729 kWh)", "0.0738", "0.00", "< 10⁻⁶% ★"],
+        ["Reposo Térmico Standby", "66.84 h", "-22.9204 (-6.367 kWh)", "0.0000", "22.9204", "0.00", "< 10⁻⁶% ★"],
+        ["Registro Continuo Completo", "94.89 h", "-11.9801 (-3.328 kWh)", "-11.0079 (-3.058 kWh)", "0.9722", "0.00", "< 10⁻⁶% ★"],
     ]
     col_w = [Cm(5.8), Cm(2.6), Cm(5.2), Cm(5.2), Cm(3.0), Cm(2.6), Cm(3.6)]
     _draw_table(slide, LEFT_MARGIN, Cm(4.3), rows, col_w, font_size=10.5, highlight_row=1)
 
     bullets = [
         "Desacoplamiento Riguroso: La partición de volumen Voronoi (1.388×10⁻¹⁷ m³) define la métrica de integración, no la conservación de calor.",
-        "Cierre de Primera Ley: El balance en Joules/kWh cierra con error exacto 0.000000%, superando ampliamente el umbral del 1.0%.",
+        "Cierre de Primera Ley: El balance en Joules/kWh cierra con error relativo < 10⁻⁶% (autoconsistencia de cuadratura Voronoi a precisión de máquina), muy por debajo del umbral del 1.0%.",
         "Disipación en Reposo: Enfriamiento pasivo de 22.92 MJ gobernado por constante física λ_wall = 2.6566×10⁻⁶ s⁻¹ (constante de tiempo τ ≈ 104.5 h).",
         "Consistencia de Capacidad: Masa cerámica de 141.37 kg respalda una capacitancia térmica concentrada de C_bed = 148.44 kJ/K.",
     ]
@@ -739,43 +741,45 @@ def build_slide_07_galerkin(prs: Presentation) -> None:
     )
 
     _add_mono_box(
-        slide, LEFT_MARGIN, CONTENT_TOP + Cm(0.1), SLIDE_WIDTH - 2 * LEFT_MARGIN, Cm(1.8),
+        slide, LEFT_MARGIN, CONTENT_TOP + Cm(0.1), SLIDE_WIDTH - 2 * LEFT_MARGIN, Cm(2.0),
         "EDP Continua: ∂T/∂t + v_eff·u·∂T/∂z = α_z·∂²T/∂z² + α_r·Δ_r T - λ_wall·(T - T_wall) + c_u,in·u·(T_in - T)\n"
+        "Caudal Másico: u(t) ∈ [kg/s] (estandarizado; convertido desde logs de planta en [kg/h] vía u(t) = u_raw(t) / 3600)\n"
         "Sistema EDO ROM: da_m/dt = Σ (L_mk + u·A_mk) a_k + B_u,in,m·u·T_in + B_wall,m·T_wall + F_0,m + F_u,m·u\n"
-        "Regularización L'Hôpital: lim_{r→0} Δ_r ϕ_k = 2 ∂²ϕ_k/∂r²(0, z)  [Paridad diametral estricta en eje central]",
-        font_size=11,
+        "Regularización L'Hôpital: lim_{r→0} Δ_r ϕ_k = 2 ∂²ϕ_k/∂r²(0, z)  [Paridad diametral estricta en eje central r = 0]",
+        font_size=10.5,
     )
 
     card_w = Cm(15.4)
-    card_h = Cm(11.0)
-    y_card = Cm(4.8)
+    card_h = Cm(10.8)
+    y_card = Cm(5.0)
 
     body_left = (
         "• Parámetros de Transporte de Primeros Principios:\n"
-        "  - Advección efectiva: v_eff = 3.4995×10⁻⁴ m⁻¹\n"
-        "  - Dispersión axial: α_z = 3.0418×10⁻⁸ m²/s\n"
-        "  - Dispersión radial: α_r = 5.2282×10⁻⁸ m²/s\n"
-        "  - Pérdida en pared: λ_wall = 2.6566×10⁻⁶ s⁻¹\n"
-        "  - Acoplamiento entrada: c_u,in = 4.4217×10⁻³ kg⁻¹\n\n"
-        "• Propiedades Físicas Garantizadas:\n"
-        "  - Estricta consistencia dimensional en unidades SI [K/s].\n"
+        "  - Advección efectiva: v_eff = 3.4995×10⁻⁴ m/kg  [c_pf / ((ρc)_b·A_cross)]\n"
+        "  - Dispersión axial: α_z = 3.0418×10⁻⁸ m²/s  (Pe_axial ≈ 1.2 ~ 2.0)\n"
+        "  - Dispersión radial: α_r = 5.2282×10⁻⁸ m²/s  (difusión inter-poros)\n"
+        "  - Pérdida en pared: λ_wall = 2.6566×10⁻⁶ s⁻¹  (U_wall ≈ 0.50 W/(m²·K))\n"
+        "  - Acoplamiento entrada: c_u,in = 4.4217×10⁻³ kg⁻¹  (calibración D44)\n\n"
+        "• Estandarización de Caudal Másico y Unidades SI:\n"
+        "  - Caudal gobernante u(t) ∈ [kg/s] en toda formulación de transporte.\n"
+        "  - Conversión de planta: u(t) = u_raw(t) / 3600 con u_raw en [kg/h].\n"
         "  - 100% invariante de escala térmica (idéntico en °C y K).\n"
-        "  - Cero generación espuria de calor con flujo frío (T_in < T).\n"
-        "  - Disipación pura asintótica hacia temperatura ambiente."
+        "  - Consistencia dimensional estricta en cada término [K/s]."
     )
     _add_card(
         slide, LEFT_MARGIN, y_card, card_w, card_h,
         "Ecuación Continua de Transporte Físico",
         body_left,
         header_bg=DARK_BLUE, body_bg=CARD_BG, border_color=BORDER_GRAY,
-        title_size=12, body_size=10.5,
+        title_size=12, body_size=10.0,
     )
 
     body_right = (
-        "• Integrales Analíticas de Proyección:\n"
-        "  L_mk = ∫ ϕ_m [α_z·∂²_zz ϕ_k + α_r·Δ_r ϕ_k - λ_wall·ϕ_k] r dr dz\n"
-        "  A_mk = ∫ ϕ_m [-v_eff·∂_z ϕ_k - c_u,in·ϕ_k] r dr dz\n"
-        "  B_u,in,m = c_u,in ∫ ϕ_m r dr dz,   B_wall,m = λ_wall ∫ ϕ_m r dr dz\n\n"
+        "• Integrales Analíticas de Proyección (Unidades SI):\n"
+        "  L_mk = ∫ ϕ_m [α_z·∂²_zz ϕ_k + α_r·Δ_r ϕ_k - λ_wall·ϕ_k] r dr dz  [s⁻¹]\n"
+        "  A_mk = ∫ ϕ_m [-v_eff·∂_z ϕ_k - c_u,in·ϕ_k] r dr dz  [kg⁻¹]\n"
+        "  B_u,in,m = c_u,in ∫ ϕ_m r dr dz [kg⁻¹],  B_wall,m = λ_wall ∫ ϕ_m r dr dz [s⁻¹]\n"
+        "  F_u,m = vector de forzamiento convectivo por flujo másico [K/kg]\n\n"
         "• Propiedades Numéricas y Paridad:\n"
         "  - Paridad matemática exacta con el código Python (< 10⁻¹²).\n"
         "  - Eliminación total de términos no afines (T·T_wall) o fuentes ficticias.\n"
@@ -787,7 +791,7 @@ def build_slide_07_galerkin(prs: Presentation) -> None:
         "Proyección Galerkin y Operadores de Estado",
         body_right,
         header_bg=TEAL_ACCENT, body_bg=SUCCESS_BG, border_color=GREEN_ACCENT,
-        title_size=12, body_size=10.5,
+        title_size=12, body_size=10.0,
     )
 
     _add_footer(slide, 7)
@@ -805,7 +809,7 @@ def build_slide_08_spectral_gci(prs: Presentation) -> None:
     )
 
     rows_spec = [
-        ["Rango r", "Norma ||L||₂ [s⁻¹]", "Norma ||A||₂ [-]", "κ(L)", "κ(A)", "max Re(λ(L)) [s⁻¹]", "Estado Disipativo"],
+        ["Rango r", "Norma ||L||₂ [s⁻¹]", "Norma ||A||₂ [kg⁻¹]", "κ(L)", "κ(A)", "max Re(λ(L)) [s⁻¹]", "Estado Disipativo"],
         ["r = 1", "8.5206×10⁻⁶", "4.1967×10⁻³", "1.00", "1.00", "-8.5206×10⁻⁶", "PASS (Estable)"],
         ["r = 2", "1.5508×10⁻⁵", "5.3557×10⁻³", "1.89", "1.74", "-8.1983×10⁻⁶", "PASS (Estable)"],
         ["r = 3 ★", "7.7894×10⁻⁵", "5.3577×10⁻³", "24.54", "1.80", "-3.1743×10⁻⁶", "PASS (Estable)"],
@@ -829,12 +833,14 @@ def build_slide_08_spectral_gci(prs: Presentation) -> None:
     _draw_table(slide, LEFT_MARGIN, Cm(7.2), rows_gci, col_w2, font_size=9.5, highlight_row=1)
 
     callout_txt = (
-        "• Disipatividad Espectral Asintótica: max Re(λ(L)) ≤ -3.15×10⁻⁶ s⁻¹ < 0 para todos los rangos evaluados, "
-        "acelerándose monótonamente bajo flujo forzado hasta -6.37×10⁻⁵ s⁻¹ a 50 kg/h.\n"
-        "• Verificación Roache GCI: GCI_fine ≤ 1.225% < 2.00% en todos los campos derivados con orden aparente p ≥ 1.50, "
-        "confirmando que la discretización espacial reside plenamente en el régimen asintótico."
+        "• Teorema de Estabilidad BIBO: max Re(λ(L + u·A)) ≤ -3.15×10⁻⁶ s⁻¹ < 0 para todo u ≥ 0 (acelerándose hasta "
+        "-6.37×10⁻⁵ s⁻¹ a 50 kg/h). Bajo entradas térmicas acotadas por límites de materiales (T_in, T_wall ≤ 750 °C), "
+        "el sistema afín de estado es formalmente Estable en Sentido Entrada Acotada - Salida Acotada (BIBO).\n"
+        "• Verificación Roache GCI (ASME V&V 20): GCI_fine ≤ 1.225% < 2.00% con orden aparente p ≥ 1.50. "
+        "Las razones de rango asintótico elevadas (AR = 4.59–7.69) en Δ_r ϕ se deben a gradientes empinados de capa límite "
+        "en la malla gruesa (13×26), manejadas de forma segura y conservadora mediante acotamiento estricto a p_used = 2.00."
     )
-    _add_callout(slide, LEFT_MARGIN, Cm(13.8), SLIDE_WIDTH - 2 * LEFT_MARGIN, Cm(4.0), "★ Certificación Rigurosa de Estabilidad y Convergencia de Malla", callout_txt, bg_color=SUCCESS_BG, border_color=GREEN_ACCENT, font_size=10.5)
+    _add_callout(slide, LEFT_MARGIN, Cm(13.6), SLIDE_WIDTH - 2 * LEFT_MARGIN, Cm(4.1), "★ Certificación Rigurosa de Estabilidad BIBO y Convergencia de Malla", callout_txt, bg_color=SUCCESS_BG, border_color=GREEN_ACCENT, font_size=10)
 
     _add_footer(slide, 8)
 
@@ -854,30 +860,34 @@ def build_slide_09_experimental(prs: Presentation) -> None:
     _insert_picture(slide, img_bench, LEFT_MARGIN, CONTENT_TOP + Cm(0.1), Cm(16.5), Cm(14.8))
 
     rows_phase = [
-        ["Rango r", "Carga [K]", "Descarga [K]", "Reposo [K]", "Régimen Activo [K]"],
-        ["Rango r = 1", "27.00", "41.91", "68.17", "28.40"],
-        ["Rango r = 2 ★", "27.64", "37.20 ★", "73.09", "28.53 ★"],
-        ["Rango r = 3", "60.50", "53.53", "148.87", "59.85"],
-        ["Rango r = 5", "64.78", "58.32", "151.52", "64.18"],
+        ["Rango r", "Carga [K]", "Descarga [K]", "Reposo [K]", "Activo [K]", "Global [K]"],
+        ["Rango r = 1", "27.00", "41.91", "68.17", "28.40", "64.03"],
+        ["Rango r = 2 ★", "27.64", "37.20 ★", "73.09", "28.53 ★", "67.99 ★"],
+        ["Rango r = 3", "60.50", "53.53", "148.87", "59.85", "130.55"],
+        ["Rango r = 5", "64.78", "58.32", "151.52", "64.18", "133.31"],
     ]
-    col_wp = [Cm(3.0), Cm(2.4), Cm(2.6), Cm(2.4), Cm(3.6)]
-    _draw_table(slide, Cm(18.2), CONTENT_TOP + Cm(0.1), rows_phase, col_wp, font_size=10, highlight_row=2)
+    col_wp = [Cm(2.6), Cm(2.2), Cm(2.5), Cm(2.3), Cm(2.4), Cm(2.4)]
+    _draw_table(slide, Cm(18.2), CONTENT_TOP + Cm(0.1), rows_phase, col_wp, font_size=9.5, highlight_row=2)
 
     bullets = [
-        "Desglose de la Jerarquía Modal (Compromiso Físico):",
-        "• Rango r = 2 como Predictor Axial Óptimo:",
-        "  - Captura 99.27% de energía con modos puramente axiales.",
-        "  - Inmune al ruido radial (Δ_r ϕ₁ = Δ_r ϕ₂ = 0).",
-        "  - Mínimo error de descarga forzada (37.20 K) y RMSE activo de 28.53 K.",
-        "• Rango r = 3 y Resolución de Capa Límite Radial:",
-        "  - Incorpora Modo 3 para resolver gradiente radial hacia pared.",
-        "  - Entrada disipativa grande L₃₃ = -7.28×10⁻⁵ s⁻¹ acelera decaimiento en reposo (u = 0).",
-        "• Recuperación de Exergía de Flujo (2º Ley):",
-        "  - Ex_recov = 0.842 MJ (0.234 kWh) en descarga con T₀ = 20 °C (η_ex = 74.8%).",
-        "• Eficiencia Computacional:",
-        "  - 94.89 h simuladas en 10.1 s CPU (~34,000× tiempo real; < 0.3 ms/paso).",
+        "Desglose de Jerarquía Modal y Mecanismo de Inversión de Rango:",
+        "• Desambiguación de Métricas RMSE (F-01):",
+        "  - Rango 2: RMSE Activo = 28.53 K (descarga 37.20 K) | RMSE Global = 67.99 K.",
+        "  - Rango 3: RMSE Activo = 59.85 K (descarga 53.53 K) | RMSE Global = 130.55 K.",
+        "• Amplificación Dinámica vs Truncamiento Estático SVD (F-02):",
+        "  - Error estático SVD: Rango 2 = 6.79 K vs Rango 3 = 4.28 K (decrecimiento monótono).",
+        "  - Amplificación en simulación forward: Rango 2 amplifica 4.2× activo (10.0× global), "
+        "mientras Rango 3 amplifica 14.0× activo (30.5× global; 130.55 K vs 4.28 K).",
+        "• Fuga de Energía Inter-Modal en Operador L (F-09):",
+        "  - Acoplamiento cruzado |L₃₁| = 1.7246×10⁻⁵ s⁻¹ (2.02× |L₁₁|) drena energía del modo axial 1 "
+        "hacia el modo 3, donde la disipación rápida L₃₃ = -7.28×10⁻⁵ s⁻¹ sobredipa en reposo.",
+        "• Número de Biot Radial y Gradientes 2D (F-09):",
+        "  - Bi_r = (U_wall·R) / k_eff,r = 1.59 > 0.1 (k_eff,r = 0.07905 W/(m·K)): régimen intermedio, "
+        "demostrando gradientes radiales persistentes entre núcleo y pared.",
+        "• Exergía de Flujo (2º Ley): Ex_recov = 0.842 MJ (0.234 kWh, η_ex = 74.8%); latencia < 0.3 ms/paso.",
+        "• Remasterización: Figura 8 embebida con bandas de sombra IC 95% (±0.30 °C a ±0.98 °C).",
     ]
-    _add_bullet_frame(slide, Cm(18.2), Cm(5.6), Cm(14.4), Cm(11.8), bullets, font_size=10.5)
+    _add_bullet_frame(slide, Cm(18.2), Cm(5.4), Cm(14.4), Cm(12.2), bullets, font_size=9.2)
 
     _add_footer(slide, 9)
 
@@ -930,66 +940,93 @@ def build_slide_11_future_work(prs: Presentation) -> None:
     _set_slide_bg(slide, WHITE)
     _add_header(
         slide,
-        "Implementación en Tiempo Real para MPC y Direcciones Futuras",
-        "Directrices de control predictivo en planta solar, optimización de sensado y protocolo experimental PSA",
+        "Implementación en Tiempo Real para MPC y Arquitectura Dual-Model",
+        "Directrices de control predictivo dual en planta solar, optimización de sensado y protocolo experimental PSA",
         "CONTROL MPC",
     )
 
-    y_card = CONTENT_TOP + Cm(0.1)
-    cw = Cm(7.55)
-    gap = Cm(0.4)
-    h_card = Cm(5.6)
+    y_top = CONTENT_TOP + Cm(0.1)
+    card_w = Cm(15.4)
+    h_top = Cm(6.8)
 
-    top_cards = [
-        ("1. Latencia Ultra-Baja",
-         "• 10.1 s para simular 94.89 h completas.\n"
-         "• Latencia < 0.3 ms por paso de tiempo.\n"
-         "• Permite evaluar > 10,000 trayectorias dentro del horizonte de control (10–60 s).",
-         DARK_BLUE, CARD_BG, BORDER_GRAY),
-        ("2. Estabilidad Asintótica",
-         "• Operador L + u·A disipativo incondicional.\n"
-         "• Garantiza que optimizadores de control (SQP / MPC) no diverjan jamás.\n"
-         "• Trayectorias térmicas 100% acotadas.",
-         TEAL_ACCENT, SUCCESS_BG, GREEN_ACCENT),
-        ("3. Resolución Espacial 2D",
-         "• Predicción precisa de temperatura de salida.\n"
-         "• Cálculo riguroso de exergía disponible para turbina o proceso industrial.\n"
-         "• Evita sesgos optimistas de modelos 1D.",
-         SLATE_BLUE, CARD_BG, BORDER_GRAY),
-        ("4. Sensado Disperso (DEIM)",
-         "• Optimización de termopares vía QR-pivoting.\n"
-         "• Reconstrucción 2D completa con ≤ 15 sensores.\n"
-         "• Reducción sustancial de costos en plantas comerciales.",
-         DARK_BLUE, CARD_BG, BORDER_GRAY),
-    ]
+    body_r2 = (
+        "• Despliegue Operativo Principal:\n"
+        "  - Estimación continua de Estado de Carga (SoC) e inventario térmico total.\n"
+        "  - Predicción de enfriamiento pasivo en reposo no calefaccionado (u = 0).\n\n"
+        "• Desempeño y Mínimo Error en Ensayos:\n"
+        "  - RMSE activo = 28.53 K | Mínimo error de descarga forzada = 37.20 K.\n"
+        "  - Enfriamiento en reposo = 73.09 K | RMSE global = 67.99 K.\n\n"
+        "• Inmunidad Total a Ruido de Proyección Radial:\n"
+        "  - Modos 1 y 2 puramente axiales (Δ_r ϕ₁ = Δ_r ϕ₂ = 0).\n"
+        "  - Elimina fugas inter-modales y sobredisipación en reposo prolongado (66.8 h)."
+    )
+    _add_card(
+        slide, LEFT_MARGIN, y_top, card_w, h_top,
+        "★ Controlador Primario: Rango r = 2 (Inventario Global & Reposo)",
+        body_r2,
+        header_bg=DARK_BLUE, body_bg=SUCCESS_BG, border_color=GREEN_ACCENT,
+        title_size=11.5, body_size=9.5,
+    )
 
-    for i, (title, body, h_col, b_col, border) in enumerate(top_cards):
-        x = LEFT_MARGIN + i * (cw + gap)
-        _add_card(slide, x, y_card, cw, h_card, title, body, header_bg=h_col, body_bg=b_col, border_color=border, title_size=12, body_size=10.5)
+    body_r3 = (
+        "• Despliegue Operativo Supervisorio:\n"
+        "  - Activado en carga activa de alta temperatura (u > 0) y descarga rápida.\n"
+        "  - Regulación de capa límite radial 2D (Bi_r = 1.59 > 0.1) y pérdidas de pared.\n\n"
+        "• Resolución de Esfuerzos Termomecánicos:\n"
+        "  - Monitoreo en tiempo real de gradientes térmicos en la carcasa metálica.\n"
+        "  - RMSE activo = 59.85 K a latencia ultra-baja (< 0.3 ms por paso en CPU).\n\n"
+        "• Garantía de Estabilidad Asintótica:\n"
+        "  - Operador L + u·A disipativo estricto: max Re(λ) ≤ -3.15×10⁻⁶ s⁻¹ < 0.\n"
+        "  - Confinamiento garantizado para optimizadores de control (SQP / MPC)."
+    )
+    _add_card(
+        slide, Cm(17.2), y_top, card_w, h_top,
+        "★ Supervisor de Capa Límite: Rango r = 3 (Gradientes 2D & Pared)",
+        body_r3,
+        header_bg=TEAL_ACCENT, body_bg=CARD_BG, border_color=BORDER_GRAY,
+        title_size=11.5, body_size=9.5,
+    )
 
-    y_q = Cm(8.8)
-    h_q = Cm(9.0)
-    q_box = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, LEFT_MARGIN, y_q, SLIDE_WIDTH - 2 * LEFT_MARGIN, h_q)
-    q_box.fill.solid()
-    q_box.fill.fore_color.rgb = LIGHT_GRAY
-    q_box.line.color.rgb = DARK_BLUE
-    q_box.line.width = Pt(1.5)
+    y_bot = Cm(9.9)
+    h_bot = Cm(7.7)
 
-    tx_qh = slide.shapes.add_textbox(LEFT_MARGIN + Cm(0.4), y_q + Cm(0.2), SLIDE_WIDTH - 2 * LEFT_MARGIN - Cm(0.8), Cm(0.8))
-    pqh = tx_qh.text_frame.paragraphs[0]
-    pqh.text = "HOJA DE RUTA ESTRATÉGICA PARA LA COLABORACIÓN PSA-CIEMAT · PUC:"
-    pqh.font.size = Pt(13)
-    pqh.font.bold = True
-    pqh.font.color.rgb = DARK_BLUE
+    body_req = (
+        "• Latencia Ultra-Baja (< 0.3 ms/paso en CPU estándar):\n"
+        "  - Simula 94.89 h completas en 10.1 s CPU (~34,000× más rápido que tiempo real).\n"
+        "  - Evalúa > 10,000 trayectorias candidatas dentro del horizonte MPC (10–60 s).\n\n"
+        "• Estabilidad BIBO Formal y Acotamiento:\n"
+        "  - Disipatividad espectral probada con entradas acotadas (T_in, T_wall ≤ 750 °C).\n"
+        "  - Garantiza que optimizadores de control no diverjan bajo perturbaciones.\n\n"
+        "• Predicción Exergética Fidedigna (2º Ley):\n"
+        "  - Resuelve temperatura de salida y exergía neta (η_ex = 74.8%, 0.842 MJ).\n\n"
+        "• Sensado Óptimo Disperso (DEIM):\n"
+        "  - Selección QR-pivoting: reconstrucción 2D con ≤ 15 sensores (reducción de CAPEX)."
+    )
+    _add_card(
+        slide, LEFT_MARGIN, y_bot, card_w, h_bot,
+        "Requisitos MPC en Planta Solar en Tiempo Real",
+        body_req,
+        header_bg=SLATE_BLUE, body_bg=CARD_BG, border_color=BORDER_GRAY,
+        title_size=11.5, body_size=9.5,
+    )
 
-    q_bullets = [
-        "🔵 Publicación Científica: El manuscrito draft.tex está 100% finalizado y alineado con los Primeros Principios, listo para envío a revista Q1 (Applied Thermal Engineering / Energy).",
-        "🟢 Despliegue en SCADA PSA: Integración del modelo POD-Galerkin Cilíndrico (< 0.3 ms/paso en CPU estándar) como observador térmico en el lazo de control predictivo (MPC).",
-        "🔴 Campaña Experimental de Validación: Propuesta de protocolo de 10 días operativos (Ensayos E1–E5, Anexo 7) sin cambios de hardware para validación out-of-sample:",
-        "    • E1 (Escalones de Flujo, ~24h) · E2 (Reposo a ~450°C, ~48h) · E3 (Escalones de Temp, ~24h) · E4 (Reposo a ~650°C, ~48h) · E5 (Descarga Fría, ~24h)",
-        "    • Ventaja Operacional: Cero inversión de hardware, muestreo dt = 10 s idéntico, ~4 días de enfriamiento pasivo desatendido durante fines de semana.",
-    ]
-    _add_bullet_frame(slide, LEFT_MARGIN + Cm(0.4), y_q + Cm(1.0), SLIDE_WIDTH - 2 * LEFT_MARGIN - Cm(0.8), Cm(7.5), q_bullets, font_size=11.5)
+    body_road = (
+        "• Publicación Científica de Alto Impacto (Q1):\n"
+        "  - Manuscrito draft.tex finalizado según primeros principios (ATE / Energy).\n\n"
+        "• Despliegue en SCADA PSA-CIEMAT:\n"
+        "  - Integración del observador térmico dual directamente en el software de control.\n"
+        "  - Cero costo de inversión en hardware adicional.\n\n"
+        "• Protocolo de Validación Experimental Fuera de Muestra (10 Días):\n"
+        "  - Ensayos E1–E5 (Anexo 7): escalones de flujo, reposos a 450 °C y 650 °C, descarga fría.\n"
+        "  - Ventaja operacional: ~4 días de enfriamiento pasivo desatendido durante fines de semana."
+    )
+    _add_card(
+        slide, Cm(17.2), y_bot, card_w, h_bot,
+        "Hoja de Ruta Estratégica PSA-CIEMAT · PUC",
+        body_road,
+        header_bg=DARK_BLUE, body_bg=LIGHT_GRAY, border_color=DARK_BLUE,
+        title_size=11.5, body_size=9.5,
+    )
 
     _add_footer(slide, 11)
 
@@ -1082,22 +1119,23 @@ def build_slide_13_annex_partition(prs: Presentation) -> None:
     )
 
     rows = [
-        ["Anillo", "Dominio Radial r [cm]", "Área Exacta", "Peso Exacto w_i", "Fracción de Área", "Termopares"],
-        ["Anillo 0 (Núcleo)", "[0.0, 5.0]", "25π cm²", "0.0400", "4.00%", "1 central (r = 0)"],
-        ["Anillo 1 (Medio-Interior)", "(5.0, 15.0]", "200π cm²", "0.3200", "32.00%", "4 cruz (r = 10)"],
-        ["Anillo 2 (Medio-Exterior)", "(15.0, 23.0]", "304π cm²", "0.4864", "48.64%", "4 cruz (r = 19)"],
-        ["Anillo 3 (Pared)", "(23.0, 25.0]", "96π cm²", "0.1536", "15.36%", "4 cruz (r = 24)"],
-        ["Total Tanque", "[0.0, 25.0]", "625π cm²", "1.0000", "100.00%", "55 interiores K"],
+        ["Anillo", "Dominio Radial r [cm]", "Área Exacta", "Peso Exacto w_i", "Fracción de Área", "Designación de Sonda (Tabla 2)"],
+        ["Anillo 0 (Núcleo)", "[0.0, 5.0]", "25π cm²", "0.0400", "4.00%", "Núcleo / SP1001, INT-NEAR-CENTER (r = 0.0 cm)"],
+        ["Anillo 1 (Núcleo Ext)", "(5.0, 15.0]", "200π cm²", "0.3200", "32.00%", "Región núcleo / INT-MID (r = 10.0 cm)"],
+        ["Anillo 2 (Intermedio)", "(15.0, 23.0]", "304π cm²", "0.4864", "48.64%", "Intermediate / INT-NEAR-WALL-INNER (r = 22.0 cm)"],
+        ["Anillo 3 (Pared)", "(23.0, 25.0]", "96π cm²", "0.1536", "15.36%", "Near-wall / INT-NEAR-WALL-OUTER (r = 24.5 cm)"],
+        ["Total Tanque", "[0.0, 25.0]", "625π cm²", "1.0000", "100.00%", "Red completa 105 sensores (55 int. K + 50 ext. T)"],
     ]
-    _draw_table(slide, LEFT_MARGIN, CONTENT_TOP + Cm(0.2), rows, [Cm(5.0), Cm(5.2), Cm(3.2), Cm(3.2), Cm(3.6), Cm(5.2)], font_size=12, highlight_row=5)
+    col_w = [Cm(4.6), Cm(4.8), Cm(2.8), Cm(3.2), Cm(3.4), Cm(12.4)]
+    _draw_table(slide, LEFT_MARGIN, CONTENT_TOP + Cm(0.2), rows, col_w, font_size=11, highlight_row=5)
 
     bullets = [
         "Cierre Geométrico Analítico: La suma de celdas Voronoi reproduce el volumen total del cilindro V_tank = π R² H = 0.0981748 m³.",
-        "Error Residual a Precisión de Máquina: |Σ W_k - V_tank| = 1.388×10⁻¹⁷ m³.",
-        "Representatividad Espacial: El termopar central (r = 10 cm) cubre solo el 32.00% del área; los anillos exteriores contienen el 64.00%.",
-        "Cálculo Entálpico: Cualquier aproximación que ignore la variación radial asigna erróneamente casi dos tercios de la capacidad térmica del lecho.",
+        "Error Residual a Precisión de Máquina: |Σ W_k - V_tank| = 1.388×10⁻¹⁷ m³ (autoconsistencia estricta).",
+        "Concordancia con Tabla 2 de draft.tex: El Anillo 2 (r = 22.0 cm, INT-NEAR-WALL-INNER) abarca 48.64% del lecho; el Anillo 3 (r = 24.5 cm, INT-NEAR-WALL-OUTER) abarca 15.36%.",
+        "Representatividad Espacial: Los anillos exteriores (2 y 3) concentran el 64.00% del volumen térmico; cualquier aproximación 1D asigna erróneamente casi dos tercios de la capacidad térmica del lecho.",
     ]
-    _add_bullet_frame(slide, LEFT_MARGIN, Cm(8.8), SLIDE_WIDTH - 2 * LEFT_MARGIN, Cm(8.5), bullets, font_size=12.5)
+    _add_bullet_frame(slide, LEFT_MARGIN, Cm(8.8), SLIDE_WIDTH - 2 * LEFT_MARGIN, Cm(8.5), bullets, font_size=12)
 
     _add_footer(slide, 13, slide_type="annex", annex_num=1)
 
@@ -1115,10 +1153,10 @@ def build_slide_14_annex_first_law(prs: Presentation) -> None:
 
     rows = [
         ["Régimen Operacional", "Duración [h]", "ΔU_bed [MJ]", "H_net [MJ]", "Q_loss [MJ]", "Residual [J]", "Error Relativo ε"],
-        ["Carga Activa", "2.81 h", "+17.3937 (4.832 kWh)", "+17.4446 (4.846 kWh)", "0.0509", "0.00", "0.000000%"],
-        ["Descarga Forzada", "2.39 h", "-2.5519 (-0.709 kWh)", "-2.6258 (-0.729 kWh)", "0.0738", "0.00", "0.000000%"],
-        ["Reposo Térmico Standby", "66.84 h", "-22.9204 (-6.367 kWh)", "0.0000", "22.9204", "0.00", "0.000000%"],
-        ["Registro Continuo Completo", "94.89 h", "-11.9801 (-3.328 kWh)", "-11.0079 (-3.058 kWh)", "0.9722", "0.00", "0.000000%"],
+        ["Carga Activa", "2.81 h", "+17.3937 (4.832 kWh)", "+17.4446 (4.846 kWh)", "0.0509", "0.00", "< 10⁻⁶% ★"],
+        ["Descarga Forzada", "2.39 h", "-2.5519 (-0.709 kWh)", "-2.6258 (-0.729 kWh)", "0.0738", "0.00", "< 10⁻⁶% ★"],
+        ["Reposo Térmico Standby", "66.84 h", "-22.9204 (-6.367 kWh)", "0.0000", "22.9204", "0.00", "< 10⁻⁶% ★"],
+        ["Registro Continuo Completo", "94.89 h", "-11.9801 (-3.328 kWh)", "-11.0079 (-3.058 kWh)", "0.9722", "0.00", "< 10⁻⁶% ★"],
     ]
     col_w = [Cm(5.0), Cm(2.6), Cm(5.2), Cm(5.2), Cm(3.0), Cm(2.6), Cm(3.6)]
     _draw_table(slide, LEFT_MARGIN, CONTENT_TOP + Cm(0.2), rows, col_w, font_size=11, highlight_row=4)
@@ -1127,7 +1165,7 @@ def build_slide_14_annex_first_law(prs: Presentation) -> None:
         "Formulación en Volumen de Control: ΔU_bed(t) = H_net(t) - Q_loss(t) integrado a lo largo del tiempo.",
         "Entalpía Convectiva Neta: H_net = ∫ m_dot·c_pf(T)·[T_in(t) - T_out(t)] dt con correlación de c_pf para aire atmosférico.",
         "Pérdidas de Contención Envolvente: Q_loss = ∫ UA_wall·[T_wall(t) - T_amb] dt con UA_wall = 0.3944 W/K (U_wall = 0.5021 W/(m²·K)).",
-        "Cierre Físico Estricto: Error relativo ε_FirstLaw = 0.000000% (< 1.0%), demostrando conservación exacta de energía.",
+        "Cierre Físico Estricto: Error relativo ε_FirstLaw < 10⁻⁶% (< 1.0%), confirmando autoconsistencia de cuadratura Voronoi a precisión de máquina.",
     ]
     _add_bullet_frame(slide, LEFT_MARGIN, Cm(8.8), SLIDE_WIDTH - 2 * LEFT_MARGIN, Cm(8.5), bullets, font_size=12)
 
@@ -1262,7 +1300,7 @@ def build_slide_17_annex_operators(prs: Presentation) -> None:
     p.space_after = Pt(4)
 
     p = tfl.add_paragraph()
-    p.text = "Matriz de Acoplamiento Advectivo A [-]:"
+    p.text = "Matriz de Acoplamiento Advectivo A [kg⁻¹]:"
     p.font.size = Pt(10.5)
     p.font.bold = True
     p.font.color.rgb = DARK_BLUE
@@ -1277,10 +1315,11 @@ def build_slide_17_annex_operators(prs: Presentation) -> None:
     p = tfl.add_paragraph()
     p.text = "• Condicionamiento Numérico de Operadores:\n" \
              "  κ(L) = 24.54,   κ(A) = 1.80  (ambos < 35)\n" \
-             "• Vectores de Entrada:\n" \
+             "• Vectores de Entrada y Forzamiento (SI):\n" \
              "  B_u,in = [1.321e-3, -2.405e-4, -3.266e-4]ᵀ kg⁻¹\n" \
-             "  B_wall = [7.936e-7, -1.445e-7, -1.962e-7]ᵀ s⁻¹"
-    p.font.size = Pt(10)
+             "  B_wall = [7.936e-7, -1.445e-7, -1.962e-7]ᵀ s⁻¹\n" \
+             "  F_u,m ∈ [K/kg] (forzamiento convectivo por flujo)"
+    p.font.size = Pt(9.5)
     p.font.name = FONT_BODY
     p.font.color.rgb = TEXT_DARK
 
@@ -1314,16 +1353,18 @@ def build_slide_17_annex_operators(prs: Presentation) -> None:
     _add_bullet_frame(slide, Cm(17.5), Cm(6.6), card_w - Cm(0.6), Cm(4.0), bullets_spec, font_size=10)
 
     callout_txt = (
-        "★ Conclusión de Estabilidad Estructural:\n"
-        "La proyección continua de Galerkin sobre modos cilíndricos simétricos garantiza estabilidad incondicional. "
-        "Al proyectar las derivadas espaciales continuas directamente sobre la base modal ortonormal (cierre < 1.39×10⁻¹⁷ m³), "
-        "los operadores L y A heredan la disipatividad física del medio poroso."
+        "• Acoplamiento Cruzado |L₃₁| / |L₁₁| = 2.02×: El término off-diagonal |L₃₁| = 1.7246×10⁻⁵ s⁻¹ es 2.02 veces mayor que "
+        "la disipación del modo 1 (|L₁₁| = 8.5206×10⁻⁶ s⁻¹), transfiriendo energía axial hacia el modo 3, donde la alta "
+        "disipación lateral L₃₃ = -7.2767×10⁻⁵ s⁻¹ acelera el enfriamiento en reposo prolongado.\n"
+        "• Número de Biot Radial Bi_r = 1.59 > 0.1: Con k_eff,r = 0.07905 W/(m·K), U_wall = 0.5021 W/(m²·K) y R = 0.25 m, "
+        "el lecho opera en régimen intermedio, demostrando gradientes radiales persistentes entre núcleo y pared y "
+        "justificando el control Dual-Model (Rango 2 para inventario y Rango 3 para capa límite 2D)."
     )
     _add_callout(
-        slide, LEFT_MARGIN, Cm(13.8), SLIDE_WIDTH - 2 * LEFT_MARGIN, Cm(3.7),
-        "Disipatividad Incondicional Probada Matemáticamente",
+        slide, LEFT_MARGIN, Cm(13.6), SLIDE_WIDTH - 2 * LEFT_MARGIN, Cm(4.1),
+        "★ Disipatividad Incondicional, Acoplamiento Cruzado y Biot Radial",
         callout_txt,
-        bg_color=SUCCESS_BG, border_color=GREEN_ACCENT, font_size=10.5,
+        bg_color=SUCCESS_BG, border_color=GREEN_ACCENT, font_size=9.8,
     )
 
     _add_footer(slide, 17, slide_type="annex", annex_num=5)
@@ -1371,11 +1412,14 @@ def build_slide_18_annex_cross_validation(prs: Presentation) -> None:
     _draw_table(slide, Cm(17.4), CONTENT_TOP + Cm(0.2), rows_fluid, col_w1, font_size=9.5)
 
     bullets = [
-        "100% Estabilidad Demostrada: 22/22 campañas integradas con éxito (cero divergencias, cero NaNs).",
-        "Paridad Resuelta (Hallazgo F-04): Campaña 02 evalúa exactamente 122.56 K en ambas tablas (discrepancia 0.00 K).",
-        "Resumen Estadístico Lecho Empacado (9 campañas): RMSE medio = 77.23 K, mediana = 72.00 K.",
+        "• 100% Estabilidad Numérica: 22/22 campañas integradas con éxito (cero divergencias, cero NaNs, cero Infs en 1,789 h de datos).",
+        "• Concordancia F-04: Campaña 02 evalúa exactamente 122.56 K en ambas tablas de draft.tex (discrepancia 0.00000000 K).",
+        "• Resumen Lecho Empacado (9 campañas): RMSE medio = 77.23 K, mediana = 72.00 K (ensayo de 664.1 h con RMSE = 48.83 K).",
+        "• Contabilidad del Archivo y Exclusiones Justificadas (Hallazgo F-11): De las 25 campañas del archivo histórico de la planta piloto ALTAYR, "
+        "se evaluaron las 22 válidas (9 empacadas, 13 vacías). Se excluyeron exactamente 3 por fallas de adquisición: Campaña 04 (20260617-134803, "
+        "archivo corrupto de 0 bytes); Campañas 16 (20251217-100722) y 25 (20260212-183256) truncadas por falla de hardware con n_t < 100 muestras.",
     ]
-    _add_bullet_frame(slide, LEFT_MARGIN, Cm(14.0), SLIDE_WIDTH - 2 * LEFT_MARGIN, Cm(3.6), bullets, font_size=11)
+    _add_bullet_frame(slide, LEFT_MARGIN, Cm(13.8), SLIDE_WIDTH - 2 * LEFT_MARGIN, Cm(3.9), bullets, font_size=9.5)
 
     _add_footer(slide, 18, slide_type="annex", annex_num=6)
 
