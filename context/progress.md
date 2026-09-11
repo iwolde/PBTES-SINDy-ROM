@@ -744,6 +744,18 @@ PHASE R3: COMPLETE (Session: 2026-09-10 · Commit: 2d35181)
       - Comprehensive audit report: `output/text/r3_operator_parity_report.md`.
       - Data archives: `output/data/cylindrical_galerkin_operators.npz`, `output/data/cylindrical_benchmark_results.npz`, `output/data/remediated_galerkin_results.npz`, `output/data/cross_campaign_generalization_results.npz`.
 
+PHASE FORENSIC-REMEDIATION-PLANNING: COMPLETE (Session: 2026-09-11 · Supervisor)
+  - Objective: Author comprehensive 4-layer master implementation plan (`context/remediation_plan.md`) resolving mathematical and numerical forensic audit findings F-01 through F-07.
+  - Deliverables & Forensic Clearances:
+    * F-01: Operator Dimensional Harmonization — Proved term-by-term SI consistency [K/s] across Eq. (14) and Eq. (16); redefined $v_{\text{eff}} = \frac{c_{pf}}{(\rho c)_b A_{\text{cross}}} \in [\text{m/kg}]$, $\mathbf{A} \in [\text{kg}^{-1}]$, $\mathbf{F}_u \in [\text{K/kg}]$, $\mathbf{B}_{u,\text{in}} \in [\text{kg}^{-1}]$ across LaTeX, Table 8, Nomenclature, and Python modules.
+    * F-02: Purged ghost metric "$35.41\text{ K}$" originating from preliminary Phase A-SYM 4 run; aligned narrative strictly with Table 11 ($28.53\text{ K}$ for Rank 2, $59.85\text{ K}$ for Rank 3).
+    * F-03: Boundary Inflow Formulation — Derived mathematical equivalence between Robin boundary flux $-k_{\text{eff}}\partial_z T|_{z=0}$ and entrance control cell penalty $c_{u,\text{in}} = v_{\text{eff}}/\Delta z \approx 7.0 \times 10^{-3}\text{ kg}^{-1}$, validating the immersed boundary penalty relaxation approach.
+    * F-04: Parameter Calibration Transparency — Disclosed weak-form 2D WENDy discovery origins on dataset `20260514-102739` ($B=100$ bootstrap replicates), reporting parameter confidence intervals and bootstrap probabilities alongside Wakao and Churchill theoretical benchmarks.
+    * F-05: Dynamic Standby Guidance & Dual-Model MPC Architecture — Formulated dual-model supervisory control strategy deploying Rank 2 for bulk inventory/standby tracking and Rank 3 for active 2D gradient/thermal stress management.
+    * F-06 & F-07: Table 8 header, Nomenclature reconciliation, and clean LaTeX compilation protocol.
+  - Staged 7-Section Delegation Prompts: Authored for dedicated coordinator session across Phases R1..R3 in `context/remediation_plan.md`.
+  - Status: APPROVED BY SUPERVISOR · PENDING HUMAN ENGINEER SIGN-OFF (Rule S5 Gate S5).
+
 
 
 
