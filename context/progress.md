@@ -859,6 +859,30 @@ MASTER FORENSIC TECHNICAL AUDIT REMEDIATION (PHASES R1, R2, R3): COMPLETE (Sessi
     * Delivered formal clearance document `output/text/remediation_clearance_report.md`.
   - Quality Verification Gates Q1–Q5: ALL PASSED.
 
+PRESENTATION DECK SYNCHRONIZATION (PHASE REV2 / DECK-SYNC): COMPLETE (Session: 2026-09-11 · Coordinator / Coder)
+  - Objective: Synchronize `scripts/make_altayr_slides.py` and regenerate the 19-slide widescreen presentation deck `output/slides/altayr_sindy_status.pptx` (16:9) to achieve 100% mathematical, physical, and tabular concordance with `paper/draft.tex` and findings F-01 through F-12.
+  - Implementations & Reconciliations:
+    * Slide 01: BLUF cards synchronized with Abstract: Active RMSE (28.53 K for Rank 2, 59.85 K for Rank 3; 37.20 K forced discharge), Full-Record Global RMSE (67.99 K for Rank 2, 130.55 K for Rank 3), First Law enthalpy closure < 10⁻⁶% (Voronoi machine-precision self-consistency).
+    * Slide 02: Process metrology standardized to fluid mass flow rate u(t) in [kg/s], acquired in kg/h via u = u_raw / 3600.
+    * Slide 03: Geometry remediated to Y <= 17.60 cm <= 17.80 cm.
+    * Slide 04 & 14: First Law relative error column updated to `< 10⁻⁶% ★` (replacing `0.000000%`).
+    * Slide 07: Advective coupling velocity units corrected: v_eff = 3.4995×10⁻⁴ m/kg (fixing legacy m⁻¹); u(t) in [kg/s]; operators A in [kg⁻¹], F_u in [K/kg], B_u,in in [kg⁻¹].
+    * Slide 08: Table 1 column header for operator A corrected to `Norma ||A||₂ [kg⁻¹]` (fixing [-]); formal BIBO stability theorem added for T <= 750 °C; GCI asymptotic range ratios AR = 4.59–7.69 safely handled via conservative p_used = 2.00 clamping.
+    * Slide 09: Table and narrative explicitly disambiguate Active vs Global RMSE; Operator Projection Error Amplification integrated (Static SVD 6.79 K / 4.28 K vs Dynamic 4.2x / 14.0x active, 10.0x / 30.5x global); off-diagonal operator leakage |L_31| = 1.7246×10⁻⁵ s⁻¹ (2.02x |L_11|) documented; radial Biot number Bi_r = 1.59 > 0.1 integrated; remastered Figure 8 embedded with 95% CI shaded bands (+/- 0.30 °C to +/- 0.98 °C).
+    * Slide 11: 2x2 Dual-Model MPC Architecture implemented (Rank 2 Primary Controller for bulk inventory/standby vs Rank 3 Boundary-Layer Supervisor for 2D gradients and shell stresses).
+    * Slide 13 (Annex 1): Sensor ring probe designations reconciled with Table 2: Ring 2 is `Intermediate / INT-NEAR-WALL-INNER` (r = 22.0 cm), Ring 3 is `Near-wall / INT-NEAR-WALL-OUTER` (r = 24.5 cm).
+    * Slide 17 (Annex 5): SI-homogenized units on all operators, highlighted |L_31|/|L_11| = 2.02x and Bi_r = 1.59.
+    * Slide 18 (Annex 6): Explanatory note added on 3 excluded archive test runs (corrupt 0-byte Campaign 04, truncated nt < 100 Campaigns 16 and 25).
+  - Deliverables:
+    * `scripts/make_altayr_slides.py` (updated and verified, commit f0bd060).
+    * `output/slides/altayr_sindy_status.pptx` (19 widescreen slides, 2.65 MB, exit code 0).
+    * `output/text/deck_synchronization_report.md` (175 lines comprehensive verification report).
+  - Quality Verification:
+    * 0 obsolete strings found (35.41, 0.000000%, ||A||_2 [-], m⁻¹).
+    * All 19 slides strictly within protected geometry (Y <= 17.80 cm).
+    * 100% concordance verified with `paper/draft.tex` and `output/text/rank_inversion_amplification_report.md`.
+
+
 
 
 

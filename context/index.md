@@ -649,6 +649,24 @@ T(t,x) ≈ T_mean(x) + Σⱼ aⱼ(t) · φⱼ(x)
 - Reporte de Certificación: `output/text/remediation_clearance_report.md` (12/12 hallazgos certificados y verificados).
 - Puertas de Verificación de Calidad: Q1 a Q5 superadas al 100%.
 
+## Sincronización y Regeneración del Deck de Diapositivas (19 Slides) — COMPLETE (2026-09-11)
+- Script Generador: `scripts/make_altayr_slides.py` (ejecución limpia con python-pptx, exit code 0, commit `f0bd060`).
+- Presentación Generada: `output/slides/altayr_sindy_status.pptx` (19 diapositivas widescreen 16:9, tamaño 2.65 MB).
+- Reporte Técnico de Concordancia: `output/text/deck_synchronization_report.md` (auditoría completa de 19/19 diapositivas, verificación de concordancia numérica al 100% contra `paper/draft.tex` y hallazgos F-01 a F-12, y verificación de geometría $Y \le 17.80$ cm).
+- Modificaciones y Remediaciones Principales:
+  * Slide 01: BLUF sincronizado con el Abstract (RMSE activo 28.53 K R2 / 59.85 K R3, global 67.99 K R2 / 130.55 K R3; cierre Primera Ley $< 10^{-6}\%$).
+  * Slide 02: Caudal másico estandarizado a $u(t) \in [\text{kg/s}]$ con nota de conversión $u_{\text{raw}}/3600$.
+  * Slide 03: Geometría de caja callout corregida a $Y \le 17.60\text{ cm} \le 17.80\text{ cm}$.
+  * Slide 04 & 14: Cierre entálpico de Primera Ley reconciliado a $< 10^{-6}\%$ en tablas y viñetas (eliminado `0.000000%`).
+  * Slide 07: Unidades de acoplamiento advectivo corregidas a $v_{\text{eff}} = 3.4995 \times 10^{-4}\text{ m/kg}$ (corregido $m^{-1}$); unidades homogéneas SI en operadores.
+  * Slide 08: Encabezado de tabla corregido a $\text{Norma } \|A\|_2\text{ [kg}^{-1}\text{]}$; teorema formal de estabilidad BIBO bajo $T \le 750^\circ\text{C}$; notas de Roache GCI con $p_{\text{used}} = 2.00$ para $AR = 4.59\text{--}7.69$.
+  * Slide 09: Tabla y viñetas con desambiguación explícita de RMSE activo vs global; mecanismo de amplificación de error de proyección (truncamiento estático SVD 6.79 K / 4.28 K vs dinámico $4.2\times / 14.0\times$ activo, $10.0\times / 30.5\times$ global); fuga fuera de la diagonal $|L_{31}| = 1.7246 \times 10^{-5}\text{ s}^{-1}$ ($2.02\times |L_{11}|$); número de Biot radial $Bi_r = 1.59 > 0.1$; embebido de Figura 8 con bandas 95% CI ($\pm 0.30^\circ\text{C}$ a $\pm 0.98^\circ\text{C}$).
+  * Slide 11: Arquitectura 2x2 de MPC Dual (Rango 2 Controlador Primario para inventario/standby vs Rango 3 Supervisor de Capa Límite para gradientes 2D y esfuerzos térmicos de pared).
+  * Slide 13: Reconciliación de anillos de sensores con Tabla 2 (Anillo 2: `Intermediate / INT-NEAR-WALL-INNER`, Anillo 3: `Near-wall / INT-NEAR-WALL-OUTER`).
+  * Slide 17: Unidades SI completas en operadores continuos; destaque de ratio de fuga $|L_{31}|/|L_{11}| = 2.02\times$ y $Bi_r = 1.59$.
+  * Slide 18: Nota explicativa formal de las 3 campañas de archivo omitidas (Campaña 04 corrupta de 0 bytes, Campañas 16 y 25 truncadas por falla de hardware con $n_t < 100$).
+
+
 
 
 
