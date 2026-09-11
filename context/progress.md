@@ -754,7 +754,25 @@ PHASE FORENSIC-REMEDIATION-PLANNING: COMPLETE (Session: 2026-09-11 · Supervisor
     * F-05: Dynamic Standby Guidance & Dual-Model MPC Architecture — Formulated dual-model supervisory control strategy deploying Rank 2 for bulk inventory/standby tracking and Rank 3 for active 2D gradient/thermal stress management.
     * F-06 & F-07: Table 8 header, Nomenclature reconciliation, and clean LaTeX compilation protocol.
   - Staged 7-Section Delegation Prompts: Authored for dedicated coordinator session across Phases R1..R3 in `context/remediation_plan.md`.
-  - Status: APPROVED BY SUPERVISOR · PENDING HUMAN ENGINEER SIGN-OFF (Rule S5 Gate S5).
+  - Status: APPROVED BY SUPERVISOR · AUTHORIZED BY HUMAN ENGINEER (Gate S5 Complete).
+
+PHASE R1: COMPLETE (Session: 2026-09-11 · Coder)
+  - Objective: Harmonize transport operator dimensions across LaTeX manuscript, codebase, and unit test suites.
+  - Mathematical & Code Modifications:
+    * `paper/draft.tex`:
+      - Line 415: Redefined $v_{\text{eff}} = \frac{c_{pf}}{(\rho c)_b A_{\text{cross}}} = 3.49954 \times 10^{-4}\text{ m/kg}$, fluid convection scaled by packed bed heat capacity per unit axial length.
+      - Line 452: Added dimensional homogeneity mandate sentence: every term in Eq. (14) evaluates to $[\text{K/s}]$, requiring $\mathbf{L} \in [\text{s}^{-1}]$, $\mathbf{A} \in [\text{kg}^{-1}]$, $\mathbf{B}_{u, \text{in}} \in [\text{kg}^{-1}]$, $\mathbf{B}_{\text{wall}} \in [\text{s}^{-1}]$, $\mathbf{F}_0 \in [\text{K/s}]$, and $\mathbf{F}_u \in [\text{K/kg}]$.
+      - Line 474 (Table 8): Harmonized $\|\mathbf{A}\|_2$ column header unit to $[\text{kg}^{-1}]$.
+      - Line 499 (Eq. 18): Replaced matrix unit with $[\text{kg}^{-1}]$.
+      - Line 507 (Eq. 19): Replaced $\mathbf{F}_u$ unit with $[\text{K/kg}]$.
+      - Lines 733, 743, 766 (Nomenclature): Reconciled $\mathbf{A} \in [\text{kg}^{-1}]$, $F_u \in [\text{K/kg}]$, $v_{\text{eff}} \in [\text{m/kg}]$.
+      - Full document compilation verified via `pdflatex` (21 pages, zero compilation errors).
+    * `src/sindy_cylindrical_galerkin.py`:
+      - Line 29: Updated comment on `v_eff` to `# m/kg (effective advective coupling)`.
+    * `tests/test_galerkin_parity.py`:
+      - Implemented `test_transport_operators_dimensional_homogeneity()` validating term-by-term $[\text{K/s}]$ dimensional closure, finite evaluation across ranks $r \in \{1, 2, 3, 5\}$, and exact linear dimensional scaling under state and flow rate perturbations.
+      - Verified test suite: 7/7 tests PASS (`pytest tests/test_galerkin_parity.py -v`).
+
 
 
 

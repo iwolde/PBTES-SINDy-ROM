@@ -26,7 +26,7 @@ from scipy.integrate import solve_ivp
 
 # First-Principles physical parameters for Con Relleno (20260514-102739)
 DEFAULT_PHYSICAL_PARAMETERS: dict[str, float] = {
-    "v_eff": 3.49954e-4,       # m^-1 (effective advective coupling)
+    "v_eff": 3.49954e-4,       # m/kg (effective advective coupling)
     "alpha_z": 3.04178e-8,     # m^2/s (axial dispersion)
     "alpha_r": 5.22820e-8,     # m^2/s (radial dispersion)
     "lambda_wall": 2.65665e-6, # s^-1 (containment heat loss rate constant)

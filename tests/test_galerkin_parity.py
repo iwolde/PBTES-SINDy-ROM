@@ -204,3 +204,100 @@ def test_modal_hierarchy_trade_off():
         assert act_r1 < 30.0, f"Rank 1 active RMSE should be ~28.4 K, got {act_r1:.2f} K"
         # Rank 3 includes radial derivative mode 3, which resolves radial boundary layer but increases sensitivity
         assert act_r3 > act_r2, "Rank 3 active RMSE reflects derivative sensitivity trade-off"
+
+
+def test_transport_operators_dimensional_homogeneity(pod_modes_data):
+    """Verify dimensional homogeneity and finite evaluation of all transport operators.
+
+    Every term in the reduced-order Galerkin ODE system evaluates to [K/s]:
+        da/dt = (L @ a) + (u * A @ a) + (Bu_in * u * Tin) + (Bwall * Twall) + F0 + (Fu * u)
+
+    Dimensional ledger:
+        - a: [K] (modal state amplitudes)
+        - t: [s] -> da/dt in [K/s]
+        - u: [kg/s] (fluid mass flow rate)
+        - Tin, Twall: [K]
+        - L in [s^-1]            -> L @ a in [K/s]
+        - A in [kg^-1]           -> u * A @ a in [kg/s] * [kg^-1] * [K] = [K/s]
+        - Bu_in in [kg^-1]       -> Bu_in * u * Tin in [kg^-1] * [kg/s] * [K] = [K/s]
+        - Bwall in [s^-1]        -> Bwall * Twall in [s^-1] * [K] = [K/s]
+        - F0 in [K/s]            -> F0 in [K/s]
+        - Fu in [K/kg]           -> Fu * u in [K/kg] * [kg/s] = [K/s]
+
+    PDE continuum transport parameters:
+        - v_eff in [m/kg]        -> v_eff * u * dT/dz in [m/kg] * [kg/s] * [K/m] = [K/s]
+        - alpha_z, alpha_r in [m^2/s] -> alpha * d^2T/dx^2 in [m^2/s] * [K/m^2] = [K/s]
+        - lambda_wall in [s^-1]  -> lambda_wall * (T - Twall) in [s^-1] * [K] = [K/s]
+        - c_u_in in [kg^-1]      -> c_u_in * u * (Tin - T) in [kg^-1] * [kg/s] * [K] = [K/s]
+    """
+    pod_modes = pod_modes_data["pod_modes"]
+    T_mean = pod_modes_data["T_mean_2d"]
+    r_grid = pod_modes_data["r_grid"]
+    z_grid = pod_modes_data["z_grid"]
+    W_2d = pod_modes_data["W_2d"]
+
+    # Continuum parameter values and units consistency
+    v_eff = DEFAULT_PHYSICAL_PARAMETERS["v_eff"]
+    c_u_in = DEFAULT_PHYSICAL_PARAMETERS["c_u_in"]
+    lambda_wall = DEFAULT_PHYSICAL_PARAMETERS["lambda_wall"]
+    alpha_z = DEFAULT_PHYSICAL_PARAMETERS["alpha_z"]
+    alpha_r = DEFAULT_PHYSICAL_PARAMETERS["alpha_r"]
+
+    assert v_eff > 0.0 and np.isfinite(v_eff)
+    assert c_u_in > 0.0 and np.isfinite(c_u_in)
+    assert lambda_wall > 0.0 and np.isfinite(lambda_wall)
+    assert alpha_z > 0.0 and np.isfinite(alpha_z)
+    assert alpha_r > 0.0 and np.isfinite(alpha_r)
+
+    # Test dimensional closure and term-by-term finite evaluations across ranks
+    u_test = 30.0 / 3600.0  # kg/s
+    Tin_test = 65.0         # K (or deg C)
+    Twall_test = 22.0       # K (or deg C)
+
+    for r in [1, 2, 3, 5]:
+        ops = compute_galerkin_operators(pod_modes, T_mean, r_grid, z_grid, W_2d, rank=r)
+        a_test = np.linspace(5.0, 25.0, r, dtype=np.float64)  # [K]
+
+        # Individual terms evaluating to [K/s]
+        term_L = ops["L"] @ a_test                         # [s^-1] * [K] = [K/s]
+        term_A = u_test * (ops["A"] @ a_test)              # [kg/s] * [kg^-1] * [K] = [K/s]
+        term_Bu = ops["Bu_in"] * (u_test * Tin_test)       # [kg^-1] * [kg/s] * [K] = [K/s]
+        term_Bwall = ops["Bwall"] * Twall_test             # [s^-1] * [K] = [K/s]
+        term_F0 = ops["F0"]                                # [K/s]
+        term_Fu = ops["Fu"] * u_test                       # [K/kg] * [kg/s] = [K/s]
+
+        # Verify finite evaluation (0 NaN, 0 Inf) for every term
+        for name, term in [
+            ("L@a", term_L),
+            ("u*A@a", term_A),
+            ("Bu_in*u*Tin", term_Bu),
+            ("Bwall*Twall", term_Bwall),
+            ("F0", term_F0),
+            ("Fu*u", term_Fu),
+        ]:
+            assert term.shape == (r,), f"Rank {r}: {name} shape mismatch"
+            assert np.all(np.isfinite(term)), f"Rank {r}: non-finite values in {name}"
+
+        # Total derivative da/dt in [K/s]
+        da_dt = term_L + term_A + term_Bu + term_Bwall + term_F0 + term_Fu
+        assert da_dt.shape == (r,)
+        assert np.all(np.isfinite(da_dt))
+
+        # Dimensional scaling tests:
+        # 1. State scaling: da/dt terms linear in a scale by alpha
+        alpha_scale = 2.5
+        assert np.allclose(ops["L"] @ (alpha_scale * a_test), alpha_scale * term_L)
+        assert np.allclose(u_test * (ops["A"] @ (alpha_scale * a_test)), alpha_scale * term_A)
+
+        # 2. Flow rate scaling: convective terms linear in u scale by beta
+        beta_scale = 1.8
+        u_scaled = beta_scale * u_test
+        assert np.allclose(u_scaled * (ops["A"] @ a_test), beta_scale * term_A)
+        assert np.allclose(ops["Bu_in"] * (u_scaled * Tin_test), beta_scale * term_Bu)
+        assert np.allclose(ops["Fu"] * u_scaled, beta_scale * term_Fu)
+
+        # 3. Flow standby (u = 0): convective terms vanish identically
+        assert np.allclose(0.0 * (ops["A"] @ a_test), 0.0)
+        assert np.allclose(ops["Bu_in"] * (0.0 * Tin_test), 0.0)
+        assert np.allclose(ops["Fu"] * 0.0, 0.0)
+

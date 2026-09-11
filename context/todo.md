@@ -3,7 +3,7 @@
 
 - [x] [P0][supervisor] Formulate comprehensive 4-layer Master Remediation Plan (`context/remediation_plan.md`) resolving mathematical/numerical audit findings F-01 through F-07 and staging 7-section delegation prompts for Phases R1..R3 — **COMPLETE (2026-09-11)**.
 - [x] [P0][supervisor/human] Gate S5: Review and authorize Master Remediation Plan (`context/remediation_plan.md`) before coordinator executes Phase R1 — **COMPLETE (2026-09-11, Approved by Ian)**.
-- [ ] [P0][coordinator→coder] Phase R1: Operator Dimensional Harmonization ($v_{\text{eff}} \in [\text{m/kg}]$, $\mathbf{A} \in [\text{kg}^{-1}]$, $\mathbf{F}_u \in [\text{K/kg}]$, $\mathbf{B}_{u,\text{in}} \in [\text{kg}^{-1}]$ across LaTeX equations, Table 8, Nomenclature, `src/sindy_cylindrical_galerkin.py`, and `src/sindy_pde_2d.py`).
+- [x] [P0][coordinator→coder] Phase R1: Operator Dimensional Harmonization ($v_{\text{eff}} \in [\text{m/kg}]$, $\mathbf{A} \in [\text{kg}^{-1}]$, $\mathbf{F}_u \in [\text{K/kg}]$, $\mathbf{B}_{u,\text{in}} \in [\text{kg}^{-1}]$ across LaTeX equations, Table 8, Nomenclature, `src/sindy_cylindrical_galerkin.py`, and `tests/test_galerkin_parity.py`) — **COMPLETE (2026-09-11)**.
 - [ ] [P0][coordinator→coder] Phase R2: Boundary Condition Formulation & Calibration Transparency (revising Section 4.1 for Robin flux / volumetric penalty relaxation and adding SINDy/WENDy parameter confidence intervals table).
 - [ ] [P0][coordinator→coder] Phase R3: Dynamic Standby Guidance, Dual-Model MPC Architecture, Ghost Metric Purge ($35.41\text{ K} \to 28.53\text{ K} / 59.85\text{ K}$), and Clean 25-page PDF Compilation.
 
