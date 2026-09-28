@@ -7,8 +7,9 @@ self-explanatory stage of the reduced-order modelling workflow:
 1. ``Dados experimentais``: spatiotemporal temperature field ``T(z, t)`` [deg C]
    of the ALTAYR campaign ``20260514-102739`` (con relleno, PSA-CIEMAT).
 2. ``Metrica de volume``: meridian section of the vertical cylinder with the
-   concentric radial rings and an illustrative Voronoi tessellation of the 105
-   thermocouples, annotated with the volume-weighted inner product.
+   concentric radial rings and the sensor influence-cell partition (quadrature
+   schematic) of the 105 thermocouples, annotated with the volume-weighted
+   inner product.
 3. ``Base POD + filtro F5``: POD modes ``phi_1..phi_3`` on the diametral section
    plus the azimuthal Fourier spectrum ``eta_0..eta_2``.
 4. ``Projecao de Galerkin``: the reduced affine ODE state equation with its
@@ -22,9 +23,11 @@ Data transformations
   ``<T>(z, t)`` on the 11 interior sensor levels (no smoothing).
 * Panel 1 raster is strided-subsampled to <= 1200 time columns for output size
   control only; no spatial or temporal smoothing is applied.
-* Panel 2 Voronoi tessellation is illustrative: the 55 interior sensors are
-  mirrored onto the diametral plane and the 10 surface levels are placed on the
-  wall; coincident points are de-duplicated.
+* Panel 2 influence cells: the 55 interior sensors are mirrored onto the
+  diametral plane and the 10 surface levels are placed on the wall; coincident
+  points are de-duplicated.  The sensors sit on a regular 11 x 5 lattice plus a
+  wall ring, so their influence-cell partition is a regular quadrature grid and
+  is captioned as such (not as a Voronoi tessellation).
 
 All displayed quantities are anchored to ``paper/draft.tex`` and the phase
 reports in ``output/text/`` (v2-official, September 2026).
@@ -71,18 +74,20 @@ DPI: int = 300
 SUBSAMPLE: int = 10          # raw 1 s sampling -> 10 s analysis sampling (34 160 samples)
 RAW_DT_S: float = 1.0        # raw acquisition period [s]
 MAX_FIELD_COLS: int = 1200   # panel 1 display-only time-column cap
-MIN_PT: float = 9.0          # smallest font size allowed in the figure [pt]
+MIN_PT: float = 9.6          # smallest font size allowed in the figure [pt]
+MICRO_PT: float = 9.6        # caption / tick size -> 7.56 pt effective at 30 cm
 
 REQUIRED_TOKENS: tuple[str, ...] = (
     "Dados experimentais", "Métrica de volume", "Base POD + filtro F₅",
     "Projeção de Galerkin", "105", "34.160", "94,89", "93,36", "4,32", "2,32",
     "99,71", "1{,}4", "24{,}5", "2–3 EDOs", "estável", "modo 1", "modo 2",
     "modo 3", "fechamento", "balanço de energia", "Cilindro vertical",
-    "R = 0,25 m", "H = 0,50 m", "termopares", "amostras", "Voronoi",
+    "R = 0,25 m", "H = 0,50 m", "termopares", "amostras",
+    "células de influência", "Distribuição azimutal", "POD acumulada",
 )
 FORBIDDEN_TOKENS: tuple[str, ...] = (
     "cônico", "cónico", "conical", "1,388", "24,54", "5 níveis", "Garlekin",
-    "1,388e", "98,175",
+    "1,388e", "98,175", "Voronoi", "tesselación", "illustrativa",
 )
 
 OKABE_ITO: dict[str, str] = {
@@ -157,8 +162,8 @@ def configure_style() -> None:
             "font.size": 10.0,
             "axes.titlesize": 12.0,
             "axes.labelsize": 10.0,
-            "xtick.labelsize": 9.0,
-            "ytick.labelsize": 9.0,
+            "xtick.labelsize": MICRO_PT,
+            "ytick.labelsize": MICRO_PT,
             "axes.edgecolor": EDGE,
             "axes.linewidth": 0.8,
             "axes.unicode_minus": False,
@@ -233,18 +238,21 @@ def _make_column(
     SubplotSpec
         The central body cell, ready for ``fig.add_subplot`` or ``subgridspec``.
     """
-    column = cell.subgridspec(3, 1, height_ratios=[0.145, 1.0, 0.220], hspace=0.36)
+    if caption is None:
+        column = cell.subgridspec(2, 1, height_ratios=[0.145, 1.0], hspace=0.36)
+    else:
+        column = cell.subgridspec(3, 1, height_ratios=[0.145, 1.0, 0.220], hspace=0.36)
     header_ax = fig.add_subplot(column[0])
     header_ax.axis("off")
     header_ax.text(
         0.5, 0.98, header, ha="center", va="top", fontsize=13.0, fontweight="bold",
         color=INK, transform=header_ax.transAxes, gid="chk",
     )
-    caption_ax = fig.add_subplot(column[2])
-    caption_ax.axis("off")
-    if caption:
+    if caption is not None:
+        caption_ax = fig.add_subplot(column[2])
+        caption_ax.axis("off")
         caption_ax.text(
-            0.5, 0.98, caption, ha="center", va="top", fontsize=9.0, color=MUTED,
+            0.5, 0.98, caption, ha="center", va="top", fontsize=MICRO_PT, color=MUTED,
             transform=caption_ax.transAxes, gid="chk", linespacing=1.4,
         )
     return column[1]
@@ -270,15 +278,17 @@ def draw_panel1(ax: plt.Axes, art: dict[str, Any]) -> None:
     )
     cbar = ax.figure.colorbar(mesh, ax=ax, fraction=0.046, pad=0.02)
     cbar.set_label("$T$ [°C]", fontsize=10.0)
-    cbar.ax.tick_params(labelsize=9.0)
+    cbar.ax.tick_params(labelsize=MICRO_PT)
     cbar.ax.yaxis.label.set_gid("chk")
+    for label in cbar.ax.get_yticklabels():
+        label.set_gid("cbartick")
     _comma_ticks(cbar.ax.yaxis)
     ax.invert_yaxis()
     ax.set_xlabel("Tempo $t$ [h]", fontsize=10.0)
     ax.set_ylabel("Posição axial $z$ [cm]", fontsize=10.0)
     ax.xaxis.label.set_gid("chk")
     ax.yaxis.label.set_gid("chk")
-    ax.tick_params(labelsize=9.0, direction="in")
+    ax.tick_params(labelsize=MICRO_PT, direction="in")
     _comma_ticks(ax.xaxis)
     ax.set_xlim(0.0, float(t_h[-1]))
     ax.set_ylim(float(art["z_profile_cm"][-1]), float(art["z_profile_cm"][0]))
@@ -288,7 +298,7 @@ def draw_panel1(ax: plt.Axes, art: dict[str, Any]) -> None:
         tt.ravel(), zz.ravel(), s=7, facecolors="none", edgecolors="white",
         linewidths=0.6, alpha=0.9, zorder=5, label="termopares (105)",
     )
-    legend = ax.legend(loc="lower left", fontsize=9.0, framealpha=0.55, borderpad=0.3)
+    legend = ax.legend(loc="lower left", fontsize=MICRO_PT, framealpha=0.55, borderpad=0.3)
     legend.get_frame().set_edgecolor(EDGE)
 
 
@@ -355,7 +365,7 @@ def _voronoi_polygons(points: NDArray[np.float64]) -> list[NDArray[np.float64]]:
 
 
 def draw_panel2(ax: plt.Axes, art: dict[str, Any]) -> None:
-    """Render the meridian cylinder section with rings and Voronoi cells.
+    """Render the meridian cylinder section with rings and influence cells.
 
     Parameters
     ----------
@@ -388,36 +398,39 @@ def draw_panel2(ax: plt.Axes, art: dict[str, Any]) -> None:
     ax.set_ylabel("$r$ [cm]", fontsize=10.0)
     ax.xaxis.label.set_gid("chk")
     ax.yaxis.label.set_gid("chk")
-    ax.tick_params(labelsize=9.0, direction="in")
+    ax.tick_params(labelsize=MICRO_PT, direction="in")
     box = dict(boxstyle="round,pad=0.30", facecolor="white", edgecolor=EDGE,
                alpha=0.94, linewidth=0.6)
     ax.text(0.04, 0.96, r"$\langle f,g\rangle_W = \iint f\,g\,r\,dr\,dz$", ha="left",
             va="top", fontsize=10.5, color=INK, zorder=7, gid="chk",
             transform=ax.transAxes, bbox=box)
-    ax.text(0.04, 0.04, "tesselação de Voronoi (ilustrativa)", ha="left", va="bottom",
-            fontsize=9.0, color=MUTED, zorder=7, gid="chk", transform=ax.transAxes,
-            bbox=box)
+    ax.text(0.04, 0.04, "células de influência\ndos sensores (quadratura)", ha="left",
+            va="bottom", fontsize=MICRO_PT, color=MUTED, zorder=7, gid="chk",
+            transform=ax.transAxes, bbox=box, linespacing=1.35)
 
 
-def draw_panel3(fig: plt.Figure, body: Any, art: dict[str, Any]) -> None:
-    """Render the POD mode maps and the azimuthal Fourier spectrum.
+def _draw_mode_maps(fig: plt.Figure, modes_layout: Any, art: dict[str, Any]) -> Any:
+    """Render the three POD mode maps on the diametral section.
 
     Parameters
     ----------
     fig : matplotlib.figure.Figure
         Target figure.
-    body : SubplotSpec
-        Body cell of the panel (subdivided into modes, colorbar and spectrum).
+    modes_layout : SubplotSpec
+        One-row, three-column grid holding the mode maps.
     art : dict of str to Any
         Data dictionary from ``load_methodology_data``.
+
+    Returns
+    -------
+    matplotlib.image.AxesImage
+        The last drawn mode image, used as the shared colorbar mappable.
     """
-    layout = body.subgridspec(3, 1, height_ratios=[1.0, 0.09, 0.55], hspace=0.32)
-    modes_layout = layout[0].subgridspec(1, 3, wspace=0.16)
     modes = art["pod_modes_ext"]
     r_cm = art["r_grid_ext"] * 100.0
     z_cm = art["z_grid"] * 100.0
     extent = [float(z_cm[0]), float(z_cm[-1]), float(r_cm[0]), float(r_cm[-1])]
-    image = None
+    image: Any = None
     for index in range(3):
         axis = fig.add_subplot(modes_layout[0, index])
         limit = float(np.max(np.abs(modes[index])))
@@ -426,21 +439,58 @@ def draw_panel3(fig: plt.Figure, body: Any, art: dict[str, Any]) -> None:
                             interpolation="bilinear", rasterized=True)
         axis.axhline(0.0, color=MUTED, lw=0.4, alpha=0.5)
         axis.set_title(f"modo {index + 1}", fontsize=10.0, color=INK, pad=5)
-        axis.tick_params(labelsize=9.0, direction="in")
-        axis.set_xlabel("$z$ [cm]", fontsize=9.5)
+        axis.tick_params(labelsize=MICRO_PT, direction="in")
+        axis.set_xlabel("$z$ [cm]", fontsize=MICRO_PT)
         axis.xaxis.label.set_gid("chk")
         if index == 0:
-            axis.set_ylabel("$r$ [cm]", fontsize=9.5)
+            axis.set_ylabel("$r$ [cm]", fontsize=MICRO_PT)
             axis.yaxis.label.set_gid("chk")
         else:
             axis.tick_params(labelleft=False)
-    color_ax = fig.add_subplot(layout[1])
+    return image
+
+
+def draw_panel3(fig: plt.Figure, body: Any, art: dict[str, Any]) -> None:
+    """Render the POD mode maps, their energy caption and the F5 spectrum.
+
+    Parameters
+    ----------
+    fig : matplotlib.figure.Figure
+        Target figure.
+    body : SubplotSpec
+        Body cell of the panel (mode maps, POD-energy caption, shared colorbar
+        and the azimuthal Fourier spectrum).
+    art : dict of str to Any
+        Data dictionary from ``load_methodology_data``.
+    """
+    layout = body.subgridspec(
+        6, 1, height_ratios=[1.00, 0.34, 0.12, 0.10, 0.56, 0.85], hspace=0.22
+    )
+    modes_layout = layout[0].subgridspec(1, 3, wspace=0.16)
+    image = _draw_mode_maps(fig, modes_layout, art)
+
+    energy_ax = fig.add_subplot(layout[2])
+    energy_ax.axis("off")
+    energy_ax.text(
+        0.5, 0.5,
+        f"POD acumulada: 3 modos = {_pt(float(art['energy_cum'][2]) * 100.0, 2)} %",
+        ha="center", va="center", fontsize=MICRO_PT, color=INK,
+        transform=energy_ax.transAxes, gid="chk",
+    )
+
+    color_ax = fig.add_subplot(layout[3])
     colorbar = fig.colorbar(image, cax=color_ax, orientation="horizontal")
-    colorbar.set_label(r"$\phi_k$ [-]", fontsize=9.5)
-    colorbar.ax.tick_params(labelsize=9.0)
+    colorbar.set_label(r"$\phi_k$ [-]", fontsize=MICRO_PT)
+    limit = float(colorbar.vmax)
+    step = 2.5 if limit <= 15.0 else 5.0
+    k = int(np.floor(limit / step))
+    colorbar.set_ticks(np.arange(-k * step, k * step + step / 2.0, step))
+    colorbar.ax.tick_params(labelsize=MICRO_PT)
     colorbar.ax.xaxis.label.set_gid("chk")
+    for label in colorbar.ax.get_xticklabels():
+        label.set_gid("cbartick")
     _comma_ticks(colorbar.ax.xaxis)
-    _draw_fourier_spectrum(fig.add_subplot(layout[2]), art)
+    _draw_fourier_spectrum(fig.add_subplot(layout[5]), art)
 
 
 def _draw_fourier_spectrum(ax: plt.Axes, art: dict[str, Any]) -> None:
@@ -459,12 +509,14 @@ def _draw_fourier_spectrum(ax: plt.Axes, art: dict[str, Any]) -> None:
     bars = ax.bar(labels, energies, color=colors, width=0.60)
     for bar, value in zip(bars, energies):
         ax.text(bar.get_x() + bar.get_width() / 2.0, value + 3.0, f"{_pt(value, 2)} %",
-                ha="center", va="bottom", fontsize=9.0, color=INK, gid="chk")
+                ha="center", va="bottom", fontsize=MICRO_PT, color=INK, gid="chk")
     ax.set_ylim(0.0, 118.0)
-    ax.set_ylabel("energia [%]", fontsize=9.5)
+    ax.set_ylabel("energia [%]", fontsize=MICRO_PT)
     ax.yaxis.label.set_gid("chk")
-    ax.set_title("espectro azimutal $F_5$", fontsize=9.5, color=INK, pad=4)
-    ax.tick_params(labelsize=9.0, direction="in")
+    title = ax.set_title("Distribuição azimutal $F_5$ (soma = 100 %)", loc="left",
+                         fontsize=MICRO_PT, color=INK, pad=4)
+    title.set_gid("chk")
+    ax.tick_params(labelsize=MICRO_PT, direction="in")
     _comma_ticks(ax.yaxis)
     for spine in ("top", "right"):
         ax.spines[spine].set_visible(False)
@@ -505,6 +557,10 @@ def _fit_text_width(
 def _place_pills(ax: plt.Axes, fig: plt.Figure, pills: list[mtext.Text], y: float) -> float:
     """Centre a row of pill annotations inside an axes without overlap.
 
+    The inter-pill gap and per-pill padding start from fixed values and are
+    scaled down uniformly when the row would exceed the host axes width, so the
+    row always fits without changing the (legibility-floored) font size.
+
     Parameters
     ----------
     ax : matplotlib.axes.Axes
@@ -524,21 +580,27 @@ def _place_pills(ax: plt.Axes, fig: plt.Figure, pills: list[mtext.Text], y: floa
     Raises
     ------
     AssertionError
-        If the pill row cannot fit inside the host axes.
+        If the pill texts alone are wider than the host axes.
     """
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
-    pad_px = 2.0 * 0.4 * float(pills[0].get_fontsize()) * fig.dpi / 72.0
-    gap_px = 12.0 * fig.dpi / 72.0
-    widths = [text.get_window_extent(renderer).width + pad_px for text in pills]
     axes_px = ax.get_window_extent(renderer).width
-    total = sum(widths) + gap_px * (len(pills) - 1)
-    assert total <= axes_px, "pill row wider than its panel"
+    fontsize = float(pills[0].get_fontsize())
+    raw = [text.get_window_extent(renderer).width for text in pills]
+    pad_px = 2.0 * 0.35 * fontsize * fig.dpi / 72.0
+    gap_px = 10.0 * fig.dpi / 72.0
+    total = sum(raw) + pad_px * len(raw) + gap_px * (len(pills) - 1)
+    if total > axes_px * 0.98:
+        scale = (axes_px * 0.98) / total
+        pad_px *= scale
+        gap_px *= scale
+        total = sum(raw) + pad_px * len(raw) + gap_px * (len(pills) - 1)
+    assert sum(raw) <= axes_px, "pill texts alone wider than their panel"
     cursor = (axes_px - total) / 2.0
-    for text, width in zip(pills, widths):
-        text.set_x((cursor + width / 2.0) / axes_px)
+    for text, width in zip(pills, raw):
+        text.set_x((cursor + width / 2.0 + pad_px / 2.0) / axes_px)
         text.set_y(y)
-        cursor += width + gap_px
+        cursor += width + pad_px + gap_px
     return total / axes_px
 
 
@@ -561,7 +623,7 @@ def draw_panel4(ax: plt.Axes, fig: plt.Figure) -> None:
     card.set_gid("card4")
     ax.add_patch(card)
     equation = (
-        r"$\frac{d\mathbf{a}}{dt} = (\mathbf{L} + u(t)\,\mathbf{A})\,\mathbf{a}$" "\n"
+        r"$\frac{d\mathbf{a}}{dt} = \left(\mathbf{L} + u(t)\,\mathbf{A}\right)\mathbf{a}$" "\n"
         r"$\quad + \mathbf{B}_{in}\,u(t)\,T_{in}(t) + \mathbf{B}_{wall}\,T_{wall}(t)$" "\n"
         r"$\quad + \mathbf{F}_0 + \mathbf{F}_u\,u(t)$"
     )
@@ -572,11 +634,11 @@ def draw_panel4(ax: plt.Axes, fig: plt.Figure) -> None:
                  linewidth=1.1)
     pill_specs = [
         ("2–3 EDOs", 0.2),
-        (r"$\kappa(\mathbf{L}) = 24{,}5$", 0.5),
+        (r"$\kappa(\mathbf{L}) \approx 24{,}5$", 0.5),
         (r"máx Re $\lambda(\mathbf{L}) < 0$ (estável)", 0.8),
     ]
     pills = [
-        ax.text(x, 0.24, label, ha="center", va="center", fontsize=9.5, color=INK,
+        ax.text(x, 0.24, label, ha="center", va="center", fontsize=MICRO_PT, color=INK,
                 transform=ax.transAxes, bbox=style, gid=f"chk-pill{index}")
         for index, (label, x) in enumerate(pill_specs)
     ]
@@ -584,7 +646,7 @@ def draw_panel4(ax: plt.Axes, fig: plt.Figure) -> None:
 
 
 def _draw_arrow(ax: plt.Axes) -> None:
-    """Draw a thin grey left-to-right arrow in a spacer column.
+    """Draw a bold, high-contrast left-to-right flow arrow in a spacer column.
 
     Parameters
     ----------
@@ -593,7 +655,8 @@ def _draw_arrow(ax: plt.Axes) -> None:
     """
     ax.axis("off")
     ax.annotate("", xy=(0.95, 0.5), xytext=(0.05, 0.5), xycoords="axes fraction",
-                arrowprops=dict(arrowstyle="-|>", color=EDGE, lw=1.8, mutation_scale=13))
+                arrowprops=dict(arrowstyle="-|>", color="#2E2E2E", lw=2.6,
+                                mutation_scale=20))
 
 
 def _draw_banner_strips(fig: plt.Figure, grid: Any) -> None:
@@ -719,6 +782,35 @@ def _panel4_fits(fig: plt.Figure, renderer: Any) -> dict[str, float]:
     return {"eq_fit": eq_fit, "pills_fit": pills_fit}
 
 
+def _colorbar_collisions(
+    fig: plt.Figure, renderer: Any
+) -> list[tuple[str, str]]:
+    """Detect collisions between annotated text and colorbar tick labels.
+
+    Parameters
+    ----------
+    fig : matplotlib.figure.Figure
+        Rendered figure.
+    renderer : matplotlib.backend_bases.RendererBase
+        Active renderer used to measure text extents.
+
+    Returns
+    -------
+    list of tuple of str
+        Pairs ``(annotation, colorbar_tick)`` whose bounding boxes overlap.
+    """
+    tagged = [item for item in fig.findobj(mtext.Text)
+              if item.get_gid() is not None and str(item.get_gid()).startswith("chk")]
+    cbar = [item for item in fig.findobj(mtext.Text)
+            if item.get_gid() is not None and str(item.get_gid()) == "cbartick"]
+    hits: list[tuple[str, str]] = []
+    for first in tagged:
+        for second in cbar:
+            if first.get_window_extent(renderer).overlaps(second.get_window_extent(renderer)):
+                hits.append((first.get_text()[:22], second.get_text()[:22]))
+    return hits
+
+
 def validate_figure(fig: plt.Figure, png_path: str) -> dict[str, Any]:
     """Check font legibility, clipping, overlaps and output file integrity.
 
@@ -733,7 +825,7 @@ def validate_figure(fig: plt.Figure, png_path: str) -> dict[str, Any]:
     -------
     dict of str to Any
         Diagnostics: minimum and effective font size, clipped and overlapping
-        label lists, PNG pixel size, DPI and file size in MB.
+        label lists, colorbar collisions, PNG pixel size, DPI and file size.
     """
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
@@ -750,6 +842,7 @@ def validate_figure(fig: plt.Figure, png_path: str) -> dict[str, Any]:
         "clipped_labels": clipped,
         "clip_details": details,
         "overlapping_labels": overlaps,
+        "text_on_colorbar_collisions": _colorbar_collisions(fig, renderer),
         "png_size_px": (width_px, height_px),
         "png_dpi": int(round(fig.dpi)),
         "file_size_mb": os.path.getsize(png_path) / (1024.0 * 1024.0),
@@ -775,8 +868,8 @@ def build_banner(art: dict[str, Any]) -> plt.Figure:
     grid = fig.add_gridspec(
         3, 7,
         height_ratios=[0.16, 1.0, 0.18],
-        width_ratios=[1.02, 0.085, 0.95, 0.085, 1.30, 0.085, 1.38],
-        hspace=0.10, wspace=0.045,
+        width_ratios=[1.02, 0.36, 0.95, 0.18, 1.30, 0.18, 1.38],
+        hspace=0.10, wspace=0.03,
         left=0.030, right=0.988, top=0.955, bottom=0.070,
     )
     _draw_banner_strips(fig, grid)
@@ -787,11 +880,10 @@ def build_banner(art: dict[str, Any]) -> plt.Figure:
     draw_panel1(fig.add_subplot(body1), art)
     caption2 = ("Cilindro vertical · anéis radiais\n"
                 "R = 0,25 m; H = 0,50 m\n"
-                r"fechamento = $1{,}4\times10^{-17}$ m³")
+                r"fechamento $\approx 1{,}4\times10^{-17}$ m³")
     body2 = _make_column(fig, grid[1, 2], "2 · Métrica de volume", caption2)
     draw_panel2(fig.add_subplot(body2), art)
-    caption3 = f"3 modos = {_pt(float(art['energy_cum'][2]) * 100.0, 2)} % da energia térmica"
-    body3 = _make_column(fig, grid[1, 4], "3 · Base POD + filtro F₅", caption3)
+    body3 = _make_column(fig, grid[1, 4], "3 · Base POD + filtro F₅", None)
     draw_panel3(fig, body3, art)
     body4 = _make_column(fig, grid[1, 6], "4 · Projeção de Galerkin", None)
     draw_panel4(fig.add_subplot(body4), fig)
@@ -815,11 +907,12 @@ def _print_quality_gate(report: dict[str, Any]) -> None:
     """
     print("[4/4] Quality gate:")
     print(f"      min font {report['min_fontsize_pt']:.1f} pt "
-          f"(effective {report['effective_pt_at_30cm']:.1f} pt at 30 cm width)")
+          f"(effective {report['effective_pt_at_30cm']:.2f} pt at 30 cm width)")
     print(f"      PNG {report['png_size_px'][0]}x{report['png_size_px'][1]} px "
           f"@ {report['png_dpi']} DPI, {report['file_size_mb']:.2f} MB")
     print(f"      clipped labels: {len(report['clipped_labels'])} | "
-          f"overlapping labels: {len(report['overlapping_labels'])}")
+          f"overlapping labels: {len(report['overlapping_labels'])} | "
+          f"text-on-colorbar collisions: {len(report['text_on_colorbar_collisions'])}")
     print(f"      missing tokens: {_ascii_safe(report['missing_tokens'])} | "
           f"forbidden tokens: {_ascii_safe(report['forbidden_tokens'])}")
     print(f"      panel-4 fit: equation/card = {report['eq_fit']:.3f} | "
@@ -828,9 +921,13 @@ def _print_quality_gate(report: dict[str, Any]) -> None:
         print(f"      CLIPPED: {_ascii_safe(report['clip_details'])}")
     if report["overlapping_labels"]:
         print(f"      OVERLAP: {_ascii_safe(report['overlapping_labels'])}")
+    if report["text_on_colorbar_collisions"]:
+        print(f"      COLORBAR-HIT: {_ascii_safe(report['text_on_colorbar_collisions'])}")
+    assert report["effective_pt_at_30cm"] >= 7.5, "effective font below 7.5 pt at 30 cm"
     assert report["min_fontsize_pt"] >= MIN_PT, "font below legibility floor"
     assert not report["clipped_labels"], "labels clipped by the figure bounds"
     assert not report["overlapping_labels"], "overlapping labels detected"
+    assert not report["text_on_colorbar_collisions"], "text collides with the colorbar"
     assert not report["missing_tokens"], "required labels missing"
     assert not report["forbidden_tokens"], "forbidden labels present"
     assert report["eq_fit"] <= 1.0, "state equation overflows its card"
