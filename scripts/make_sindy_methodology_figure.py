@@ -40,6 +40,7 @@ from __future__ import annotations
 import contextlib
 import io
 import os
+import re
 import sys
 from typing import Any
 
@@ -106,6 +107,8 @@ VOXEL: str = "#DCE6F0"
 WALL_R_CM: float = 25.0
 Z_MAX_CM: float = 50.0
 RING_R_CM: tuple[float, ...] = (5.0, 15.0, 23.0)
+_NUMERIC_TOKEN = re.compile(r"-?\d[\d.,]*\d")
+_THOUSANDS_ONLY = re.compile(r"^\d{1,3}(?:\.\d{3})+$")
 
 
 def _pt(value: float, decimals: int = 0) -> str:
@@ -142,6 +145,22 @@ def _ascii_safe(value: Any) -> str:
     return str(value).encode("ascii", "replace").decode("ascii")
 
 
+def _pt_tick(value: float) -> str:
+    """Format a tick value with a comma decimal separator (pt-BR).
+
+    Parameters
+    ----------
+    value : float
+        Tick location.
+
+    Returns
+    -------
+    str
+        Localised tick text, e.g. ``-7.5 -> "-7,5"``.
+    """
+    return f"{value:g}".replace(".", ",")
+
+
 def _comma_ticks(axis: Any) -> None:
     """Format an axis' major tick labels with a comma decimal separator (pt-BR).
 
@@ -150,7 +169,7 @@ def _comma_ticks(axis: Any) -> None:
     axis : matplotlib.axis.Axis
         Axis whose major tick formatter is replaced.
     """
-    formatter = mticker.FuncFormatter(lambda value, _pos: f"{value:g}".replace(".", ","))
+    formatter = mticker.FuncFormatter(lambda value, _pos: _pt_tick(value))
     axis.set_major_formatter(formatter)
 
 
@@ -290,6 +309,7 @@ def draw_panel1(ax: plt.Axes, art: dict[str, Any]) -> None:
     ax.yaxis.label.set_gid("chk")
     ax.tick_params(labelsize=MICRO_PT, direction="in")
     _comma_ticks(ax.xaxis)
+    _comma_ticks(ax.yaxis)
     ax.set_xlim(0.0, float(t_h[-1]))
     ax.set_ylim(float(art["z_profile_cm"][-1]), float(art["z_profile_cm"][0]))
     idx = np.linspace(0, nt - 1, 60).astype(int)
@@ -399,6 +419,8 @@ def draw_panel2(ax: plt.Axes, art: dict[str, Any]) -> None:
     ax.xaxis.label.set_gid("chk")
     ax.yaxis.label.set_gid("chk")
     ax.tick_params(labelsize=MICRO_PT, direction="in")
+    _comma_ticks(ax.xaxis)
+    _comma_ticks(ax.yaxis)
     box = dict(boxstyle="round,pad=0.30", facecolor="white", edgecolor=EDGE,
                alpha=0.94, linewidth=0.6)
     ax.text(0.04, 0.96, r"$\langle f,g\rangle_W = \iint f\,g\,r\,dr\,dz$", ha="left",
@@ -440,6 +462,8 @@ def _draw_mode_maps(fig: plt.Figure, modes_layout: Any, art: dict[str, Any]) -> 
         axis.axhline(0.0, color=MUTED, lw=0.4, alpha=0.5)
         axis.set_title(f"modo {index + 1}", fontsize=10.0, color=INK, pad=5)
         axis.tick_params(labelsize=MICRO_PT, direction="in")
+        _comma_ticks(axis.xaxis)
+        _comma_ticks(axis.yaxis)
         axis.set_xlabel("$z$ [cm]", fontsize=MICRO_PT)
         axis.xaxis.label.set_gid("chk")
         if index == 0:
@@ -484,12 +508,12 @@ def draw_panel3(fig: plt.Figure, body: Any, art: dict[str, Any]) -> None:
     limit = float(colorbar.vmax)
     step = 2.5 if limit <= 15.0 else 5.0
     k = int(np.floor(limit / step))
-    colorbar.set_ticks(np.arange(-k * step, k * step + step / 2.0, step))
+    ticks = np.arange(-k * step, k * step + step / 2.0, step)
+    colorbar.set_ticks(ticks, labels=[_pt_tick(value) for value in ticks])
     colorbar.ax.tick_params(labelsize=MICRO_PT)
     colorbar.ax.xaxis.label.set_gid("chk")
     for label in colorbar.ax.get_xticklabels():
         label.set_gid("cbartick")
-    _comma_ticks(colorbar.ax.xaxis)
     _draw_fourier_spectrum(fig.add_subplot(layout[5]), art)
 
 
@@ -654,6 +678,7 @@ def _draw_arrow(ax: plt.Axes) -> None:
         Spacer axes between two panels.
     """
     ax.axis("off")
+    ax.set_gid("flow-arrow")
     ax.annotate("", xy=(0.95, 0.5), xytext=(0.05, 0.5), xycoords="axes fraction",
                 arrowprops=dict(arrowstyle="-|>", color="#2E2E2E", lw=2.6,
                                 mutation_scale=20))
@@ -811,6 +836,61 @@ def _colorbar_collisions(
     return hits
 
 
+def _audit_numeric_labels(fig: plt.Figure) -> dict[str, list[str]]:
+    """Scan every displayed label for pt-BR decimal-separator compliance.
+
+    Comma decimals (``94,89``) and the pt-BR thousands dot (``34.160``) are
+    accepted; a period used as a decimal separator (``-7.5``, ``0.25``) is
+    reported as a violation. Integer labels are neutral.
+
+    Parameters
+    ----------
+    fig : matplotlib.figure.Figure
+        Rendered figure, drawn first so tick labels carry their final text.
+
+    Returns
+    -------
+    dict of str to list of str
+        ``comma_numeric_labels`` (pt-BR-compliant numeric tokens) and
+        ``period_decimal_labels`` (offending tokens; must be empty).
+    """
+    comma: list[str] = []
+    periods: list[str] = []
+    for item in fig.findobj(mtext.Text):
+        if not item.get_visible():
+            continue
+        for token in _NUMERIC_TOKEN.findall(item.get_text()):
+            if "," in token or _THOUSANDS_ONLY.match(token):
+                comma.append(token)
+            elif "." in token:
+                periods.append(f"{item.get_text()[:26]} :: {token}")
+    return {"comma_numeric_labels": comma, "period_decimal_labels": periods}
+
+
+def _flow_arrow_centers(fig: plt.Figure, renderer: Any) -> list[float]:
+    """Measure the horizontal centre of every inter-panel flow arrow.
+
+    Parameters
+    ----------
+    fig : matplotlib.figure.Figure
+        Rendered figure.
+    renderer : matplotlib.backend_bases.RendererBase
+        Active renderer used to measure the spacer axes extents.
+
+    Returns
+    -------
+    list of float
+        Figure-pixel x centres of the spacer axes tagged ``flow-arrow``,
+        sorted left to right.
+    """
+    centers: list[float] = []
+    for axis in fig.axes:
+        if axis.get_gid() == "flow-arrow":
+            box = axis.get_window_extent(renderer)
+            centers.append(float(box.x0 + box.width / 2.0))
+    return sorted(centers)
+
+
 def validate_figure(fig: plt.Figure, png_path: str) -> dict[str, Any]:
     """Check font legibility, clipping, overlaps and output file integrity.
 
@@ -848,6 +928,9 @@ def validate_figure(fig: plt.Figure, png_path: str) -> dict[str, Any]:
         "file_size_mb": os.path.getsize(png_path) / (1024.0 * 1024.0),
     }
     report.update(_panel4_fits(fig, renderer))
+    report.update(_audit_numeric_labels(fig))
+    report["flow_arrow_centers_px"] = _flow_arrow_centers(fig, renderer)
+    report["n_flow_arrows"] = len(report["flow_arrow_centers_px"])
     return report
 
 
@@ -892,18 +975,13 @@ def build_banner(art: dict[str, Any]) -> plt.Figure:
     return fig
 
 
-def _print_quality_gate(report: dict[str, Any]) -> None:
-    """Report the figure diagnostics and enforce every acceptance gate.
+def _print_diagnostics(report: dict[str, Any]) -> None:
+    """Print the figure diagnostics gathered by ``validate_figure``.
 
     Parameters
     ----------
     report : dict of str to Any
         Diagnostics from ``validate_figure`` merged with ``audit_labels``.
-
-    Raises
-    ------
-    AssertionError
-        If any legibility, layout, label-audit or size gate fails.
     """
     print("[4/4] Quality gate:")
     print(f"      min font {report['min_fontsize_pt']:.1f} pt "
@@ -917,12 +995,35 @@ def _print_quality_gate(report: dict[str, Any]) -> None:
           f"forbidden tokens: {_ascii_safe(report['forbidden_tokens'])}")
     print(f"      panel-4 fit: equation/card = {report['eq_fit']:.3f} | "
           f"pills/axes = {report['pills_fit']:.3f}")
-    if report["clipped_labels"]:
-        print(f"      CLIPPED: {_ascii_safe(report['clip_details'])}")
-    if report["overlapping_labels"]:
-        print(f"      OVERLAP: {_ascii_safe(report['overlapping_labels'])}")
-    if report["text_on_colorbar_collisions"]:
-        print(f"      COLORBAR-HIT: {_ascii_safe(report['text_on_colorbar_collisions'])}")
+    print(f"      pt-BR labels: {len(report['comma_numeric_labels'])} comma / grouped | "
+          f"{len(report['period_decimal_labels'])} period decimals")
+    print(f"      flow arrows (gap 1->2, 2->3, 3->4): {report['n_flow_arrows']} at x = "
+          f"{[round(value) for value in report['flow_arrow_centers_px']]} px")
+    problems = {
+        "CLIPPED": report["clip_details"] if report["clipped_labels"] else [],
+        "OVERLAP": report["overlapping_labels"],
+        "COLORBAR-HIT": report["text_on_colorbar_collisions"],
+        "PERIOD-DECIMAL": report["period_decimal_labels"],
+    }
+    for name, payload in problems.items():
+        if payload:
+            print(f"      {name}: {_ascii_safe(payload)}")
+
+
+def _print_quality_gate(report: dict[str, Any]) -> None:
+    """Report the diagnostics and enforce every acceptance gate.
+
+    Parameters
+    ----------
+    report : dict of str to Any
+        Diagnostics from ``validate_figure`` merged with ``audit_labels``.
+
+    Raises
+    ------
+    AssertionError
+        If any legibility, layout, label-audit or size gate fails.
+    """
+    _print_diagnostics(report)
     assert report["effective_pt_at_30cm"] >= 7.5, "effective font below 7.5 pt at 30 cm"
     assert report["min_fontsize_pt"] >= MIN_PT, "font below legibility floor"
     assert not report["clipped_labels"], "labels clipped by the figure bounds"
@@ -932,6 +1033,8 @@ def _print_quality_gate(report: dict[str, Any]) -> None:
     assert not report["forbidden_tokens"], "forbidden labels present"
     assert report["eq_fit"] <= 1.0, "state equation overflows its card"
     assert report["pills_fit"] <= 1.0, "pill row overflows panel 4"
+    assert report["n_flow_arrows"] == 3, "expected three inter-panel flow arrows"
+    assert not report["period_decimal_labels"], "period decimal separator in a label"
     assert report["file_size_mb"] < 5.0, "PNG exceeds 5 MB"
     print("      all checks passed.")
 
