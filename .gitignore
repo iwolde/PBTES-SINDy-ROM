@@ -66,3 +66,6 @@ Desktop.ini
 .DS_Store
 .vscode/
 .idea/
+
+# Oversized experimental artifact (284 MB) - kept on disk, never committed
+output/data/T_exp_interpolated.npz
